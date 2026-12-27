@@ -1,0 +1,110 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { readdir, readFile } from 'node:fs/promises'
+
+const root = new URL('../showcase/', import.meta.url)
+const index = new URL('index.html', root).href
+const base = 'https://sherlock-miller.github.io/webshow/'
+
+test('公开选刊仅含静态资源，分享图和页面使用相同站点', async () => {
+  assert.deepEqual((await readdir(root)).sort(),
+    ['.nojekyll', 'app.js', 'cover.png', 'index.html', 'mark.svg', 'picks.js', 'prints.js', 'style.css'])
+  const html = await readFile(new URL('index.html', root), 'utf8')
+  assert.ok(html.includes(base + 'cover.png'))
+  assert.doesNotMatch(html, /<iframe|<base\b|<script [^>]*src="https?:|<img [^>]*src="https?:|http:\/\//i)
+  assert.match(html, /<meta name="referrer" content="no-referrer">/)
+})
+
+async function setup(t) {
+  const browser = await chromium.launch({ channel: process.env.WEBSHOW_BROWSER_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const errors = []
+  const requests = []
+  const page = await browser.newPage({hasTouch:true})
+  page.setDefaultTimeout(5000)
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  await page.context().route(/^https?:/, route => {
+    requests.push(route.request().url())
+    return route.abort()
+  })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', {value:undefined})
+    Object.defineProperty(navigator, 'clipboard', {value:undefined})
+  })
+  t.after(() => { assert.deepEqual(errors, []); assert.deepEqual(requests, []) })
+  return page
+}
+
+test('公开选刊只展示原站入口，浏览、筛选、分享和本机收藏不会请求第三方', async t => {
+  const p = await setup(t)
+  await p.goto(index)
+  const cards = p.locator('#cards button')
+  const url = () => p.locator('#visit').getAttribute('href')
+  const entries = await p.evaluate(() => picks.filter(item => recent(item)))
+  assert.ok(entries.length > 1, '需先复核选刊，更新有实测证据的日期')
+  assert.equal(await cards.count(), entries.length)
+  for (const prop of ['id','url']) assert.equal(new Set(entries.map(item => item[prop])).size, entries.length)
+  for (const [n,entry] of entries.entries()) {
+    const dest = new URL(entry.url)
+    assert.equal(dest.protocol,'https:')
+    assert.equal(dest.username + dest.password + dest.search, '')
+    assert.match(entry.id,/^[a-z][a-z0-9-]*$/)
+    assert.ok(entry.intro && entry.name && entry.task && entry.author)
+    await cards.nth(n).click()
+    assert.equal(await url(), entry.url)
+    assert.equal(await p.locator('#visit').getAttribute('rel'),'noopener noreferrer external')
+    assert.equal(await p.locator('#heading').innerText(), entry.title)
+    assert.equal(new URL(p.url()).hash, '#work-' + entry.id)
+  }
+  await p.goto(index + '#work-' + entries[0].id)
+  await p.waitForFunction(id => document.querySelector('#visit').href === id, entries[0].url)
+  await p.locator('#save').click()
+  await p.reload()
+  assert.equal(await p.locator('#save').getAttribute('aria-pressed'), 'true')
+  await p.locator('#share').click()
+  assert.equal(await p.locator('#link').inputValue(), base+'#work-'+entries[0].id)
+  await p.keyboard.press('Escape')
+  const seen = new Set([await url()])
+  for (let i=1; i<entries.length; i++) { await p.locator('#shuffle').click(); seen.add(await url()) }
+  assert.equal(seen.size, entries.length)
+  await p.locator('#filters').getByText('收藏',{exact:true}).click()
+  assert.equal(await cards.count(),1)
+  assert.ok(await p.locator('#next').isDisabled())
+  await p.locator('#save').click()
+  assert.ok(await p.locator('#empty').isVisible())
+  assert.equal(await url(),null)
+  await p.locator('#filters').getByText('全部',{exact:true}).click()
+  await p.keyboard.press('ArrowRight')
+  assert.equal(await url(), entries[1].url)
+  await p.keyboard.press('ArrowLeft')
+  assert.equal(await url(), entries[0].url)
+})
+
+test('各宽度可切换作品，触摸滑动有效，过期后停止分发', async t => {
+  const p = await setup(t)
+  await p.goto(index)
+  for (const width of [320,390,768,1024,1440]) {
+    await p.setViewportSize({width,height:840})
+    assert.deepEqual(await p.evaluate(() => items.filter(item => {
+      show(item)
+      return document.documentElement.scrollWidth > innerWidth || !$('picture').querySelector('svg')
+    }).map(p => p.id)), [])
+  }
+  const before = await p.locator('#heading').textContent()
+  await p.evaluate(() => {
+    const target = document.querySelector('#picture')
+    const touch = x => new Touch({identifier:0, target, clientX:x, clientY:40})
+    target.dispatchEvent(new TouchEvent('touchstart', {touches:[touch(173)]}))
+    target.dispatchEvent(new TouchEvent('touchend', {changedTouches:[touch(34)]}))
+  })
+  assert.notEqual(await p.locator('#heading').textContent(), before)
+  await p.evaluate(() => {
+    Date.now = () => Date.parse('2100-01-01')
+    window.dispatchEvent(new Event('pageshow'))
+  })
+  assert.equal(await p.locator('#cards button').count(),0)
+  assert.equal(await p.locator('#visit').getAttribute('href'),null)
+  assert.ok(await p.locator('#feature').isHidden())
+})

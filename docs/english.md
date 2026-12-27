@@ -1,0 +1,21 @@
+# Webshow · Take a walk through the independent web
+
+[Explore the first collection](https://sherlock-miller.github.io/webshow/) · [Suggest a site](https://github.com/sherlock-miller/webshow/issues/1) · [Help curate the next issue](https://github.com/sherlock-miller/webshow/issues/5) · [Contribute code](https://github.com/sherlock-miller/webshow/issues/4)
+
+How far would you have to scroll to reach Earth if the Moon were a single pixel? [Start at the Sun](https://sherlock-miller.github.io/webshow/#work-moon). Each card offers a small thing to try, credits the creator and leads directly to the original site. The collection is in Chinese. Look for **打开原站 ↗** to visit a site or **下一个 →** to move on.
+
+As AI makes it easier to turn a single idea into a working page, who will find it a month after launch? We want to help readers discover things they would never have thought to search for. If they bookmark the creator’s URL and go back directly, that counts as a win.
+
+## Help us make the next collection
+
+Our next theme is **a diagram you wish you could drag in a textbook**. Share a public URL, say what you changed and what happened, and tell us if you made it. Or try someone else’s recommendation on your phone and tell us where you got stuck. Replies in English are welcome.
+
+The public edition is a static site. Open [showcase/index.html](../showcase/index.html) locally to work on the cards. For browser tests use Node.js 24, run `npm ci`, `npx playwright install chromium` and `node --test test/showcase.test.mjs`. The invitation-only server and local teaching demos are separate. Never expose the demo server to the internet.
+
+## For creators and partners
+
+Listings are free. We write original notes and draw our own covers. An editorial recommendation does not imply affiliation, permission to reuse the linked work, or a creator account on Webshow. [Request a correction or removal](https://github.com/sherlock-miller/webshow/issues/new?template=entry.yml) with just the title and requested action. Please leave private information out of public issues.
+
+Run a course, an indie web community or a creator tool? [Propose a small pilot](https://github.com/sherlock-miller/webshow/issues/new?template=cooperate.yml). We want to learn whether people complete a task on the original site and return for another discovery a week later. We have no verified retention figures yet.
+
+[MIT license for project code](../LICENSE) · [中文](../README.md)

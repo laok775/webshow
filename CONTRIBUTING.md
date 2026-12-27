@@ -1,5 +1,15 @@
 # 参与 Webshow
 
+## 从第一件作品开始
+
+直接在 [#5](https://github.com/sherlock-miller/webshow/issues/5) 推荐或复查一个可以动手的网页，注明「我做了什么、看到了什么、使用什么设备」。欢迎认领一期选题、做复查搭档或提交原创题图。维护人核对反馈后，在议题里记录处理结果和还缺的证据。若愿意持续参与，可以把一次完整的核验记录交给下一位编辑，约定下次复查的日期。没有写代码的要求。
+
+## 公开选刊开发
+
+直接打开 [showcase/index.html](showcase/index.html) 即可预览静态选刊。条目在 [picks.js](showcase/picks.js)，题图在 [prints.js](showcase/prints.js)，交互在 [app.js](showcase/app.js)。请保留稳定的作品 ID，新增或复审一条时同步更新[核验表](docs/field-notes.md)，记录实际完成的操作。仅接受公开 HTTPS 原站和自制、获准使用的材料。避免加入追踪、嵌入或自动请求原站的代码。
+
+用 Node.js 24、`npm ci` 和下文的浏览器配置运行 `node --test test/showcase.test.mjs`。确认分享地址、空收藏、筛选、失效时间和小屏布局。维护人发布前核对变更，选择已审查的主分支提交，使用 `git subtree split --prefix=showcase <提交号>`，检查输出树只含测试列出的公开文件，再将生成的提交快进到 `gh-pages`。GitHub Pages 使用该分支根目录。遇到非快进先核对差异，勿强推。发布后检查线上卡片和反馈入口。不要将项目根目录、私网服务或运行库交给 Pages。
+
 [开发进展](docs/progress.md)列出当前版本、已验证范围和可以接手的任务。功能合入或完成设备验收后，请同步更新进展页及相关议题，写明复现方式、实测条件和仍待核对的部分。
 
 先读[产品方向与路线图](docs/product-roadmap.md)，再从 [GitHub Issues](https://github.com/sherlock-miller/webshow/issues) 选一个问题。推荐作品可写明具体原站 URL、作者、适用设备、用户可以完成的任务和预期结果。认领开发任务时，可以在对应 Issue 说明计划解决的场景和验证方式，方便其他人接续。

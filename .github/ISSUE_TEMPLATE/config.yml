@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 推荐一个网站 · 自荐或分享
+    url: https://github.com/sherlock-miller/webshow/issues/1
+    about: 给一个公开地址，写一句进去后能做什么。
+  - name: 反馈手机体验
+    url: https://github.com/sherlock-miller/webshow/issues/3
+    about: 写明浏览器、操作和卡住的位置，请勿附敏感信息。

@@ -1,0 +1,31 @@
+name: 网站纠错或撤下
+description: 作者或读者可反馈失效、署名、隐私或撤下请求。这里的内容公开可见。
+title: "[作品反馈] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请只写公开信息。不要在这里上传证件、私聊、凭据、个人联系方式或带令牌的地址。
+        可只填 Webshow 上的作品名和处理要求，无需先认领。若要减少原地址传播，请不要重复粘贴敏感链接。
+  - type: input
+    id: work
+    attributes:
+      label: 作品名或 Webshow 卡片编号
+    validations:
+      required: true
+  - type: dropdown
+    id: request
+    attributes:
+      label: 希望我们做什么
+      options:
+        - 撤下推荐
+        - 更正署名或介绍
+        - 复查失效链接或交互故障
+        - 暂停并复查内容或隐私风险
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: 补充说明（选填）
+      description: 只提供可公开的信息。涉及权利或隐私时可以先留空。

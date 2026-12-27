@@ -1,0 +1,22 @@
+name: 参与维护或合作试点
+description: 想一起选站、做专题、设计体验、写代码或支持试用？从一件小事开始。
+title: "[共建] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开讨论。请勿公开电话、证件、私有资料或投资条款。可以先用 GitHub 用户名交流。
+        只想推荐一个网站？直接去 [#1](https://github.com/sherlock-miller/webshow/issues/1) 留言即可。
+  - type: input
+    id: goal
+    attributes:
+      label: 想为哪类读者或作者解决什么问题？
+    validations:
+      required: true
+  - type: textarea
+    id: trial
+    attributes:
+      label: 第一步可以一起做什么？怎样判断有没有帮助？
+      placeholder: 例如，给新生做一期能动手验证的物理网页，先选三件，找同学试读，记录哪一步不清楚。
+    validations:
+      required: true

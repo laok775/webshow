@@ -1,24 +1,39 @@
-# Webshow
+# Webshow · 去逛逛独立网站
 
-**发现值得访问的个人网站。** 刷到一篇课程笔记、一个科研演示、一个个人工具或一个互动作品，点开就是作者自己运营的原站。作者掌握域名、部署和内容更新，读者喜欢就可以收藏原网址，以后直接访问。
+**[直接逛首期 12 个网页 ↗](https://sherlock-miller.github.io/webshow/)**　·　[一起策展第二期](https://github.com/sherlock-miller/webshow/issues/5)　·　[认领开发任务](https://github.com/sherlock-miller/webshow/issues/4)　·　[English](docs/english.md)
 
-**2026-12-27 · 单机版 1.0.0-rc.1 已通过内网验收，暂未开放公网。** [开发进展与可认领任务](docs/progress.md) · [本机启动](#单机版) · [Linux 部署](docs/deployment.md) · [验收结果](docs/validation.md)
+如果月球只有一个像素，太阳系有多长？[向右滑一段路](https://sherlock-miller.github.io/webshow/#work-moon)。想用一行 CSS 帮青蛙过河？[去池塘边试试](https://sherlock-miller.github.io/webshow/#work-pond)。每张推荐卡只告诉你一件值得尝试的小事。点开，就到了作者自己的网址。
 
-我们想把短视频逐个发现的低门槛和惊喜感带到独立网页。用户可以在一条发现流里遇到不同主题，决定要不要进去读、操作或继续探索，再回到原来的位置。个人作者可以用自己选择的内容结构、呈现形式和交互方式创作。Webshow 帮作品找到读者，读者也能在站内讨论和反馈。
+[![打开 Webshow 首期选刊，去逛逛独立网站](showcase/cover.png)](https://sherlock-miller.github.io/webshow/)
 
-站点更新后仍要能用。Webshow 结合人工验收、外链巡检、读者反馈和逐版本复审，发现故障后可以暂停推荐，原网址仍由作者控制。
+**当人人都能做网页，谁会是第一个读者？** AI 让更多人有机会把一个想法做成网页。我们想让发布后的第二天、第二个月，仍有人偶然发现它，动手试一试，把作者的网址存下来。[读我们的产品故事 →](docs/why.md)
 
-![Webshow 单机版发现页，展示人工收录的独立网站及自制互动作品](docs/live.png)
+Webshow 免费介绍公开作品，读者和编辑都可以推荐。首期 12 张卡片使用原创题图和独立介绍，点击后直达原站。收录不表示作者入驻。[查看逐条核验记录](docs/field-notes.md) · [纠错或申请撤下](https://github.com/sherlock-miller/webshow/issues/new?template=entry.yml)
+
+## 和我们一起做
+
+| 你可以先做一件事 | 交到哪里 |
+| --- | --- |
+| 贴一个你舍不得关的网页，写一句打开后该试什么 | [#1 推荐或自荐](https://github.com/sherlock-miller/webshow/issues/1) |
+| 用手机从选刊进原站，回来后看看还能不能接着逛 | [#3 真机体验](https://github.com/sherlock-miller/webshow/issues/3) |
+| 让演示版随机推荐在一轮里不重样，有现成的测试入口 | [#4 第一个前端 PR](https://github.com/sherlock-miller/webshow/issues/4) |
+| 一起挑选、复查并介绍「课本上没法拖动的那张图」 | [#5 第二期共同编辑](https://github.com/sherlock-miller/webshow/issues/5) |
+| 和课程、创作者社区做一次小范围试用，或支持长期维护 | [发起合作讨论](https://github.com/sherlock-miller/webshow/issues/new?template=cooperate.yml) |
+
+公开选刊无需注册。带账号、讨论、作者认领和外链巡检的 Linux 单机版仍为私网版本。[开发进展](docs/progress.md) · [贡献指南](CONTRIBUTING.md) · [部署](docs/deployment.md) · [验收结果](docs/validation.md)
 
 ## 选择运行方式
 
 | 入口 | 用途 | 数据与权限 |
 | --- | --- | --- |
+| [公开静态选刊](https://sherlock-miller.github.io/webshow/) | 打开即逛，按主题筛选、分享单条作品 | 收藏保存在当前浏览器。独立于单机版和离线演示，不连接服务数据库 |
 | [Linux 单机版](docs/deployment.md) | 真实使用，部署包支持 ARM64 和 x86-64 | 独立数据库、邀请码、会员、审核员和管理员。默认私网入口，未自动开放公网 |
 | `npm start` | 本机演示原站破坏、恢复和巡检，默认 4173 / 4174 | 访问者共享演示权限，严禁反向代理到公网 |
 | [Webshow.html](Webshow.html) | 双击即可分享演示 | 不连接单机版账号或数据库 |
 
 ### 单机版
+
+![Webshow 单机版发现页，展示人工收录的独立网站及自制互动作品](docs/live.png)
 
 游客可以直接发现网站、浏览讨论、在当前浏览器收藏。注册需要一次性邀请码，登录后可跨设备收藏、点赞、评论、回复、举报和投稿。投稿与留言先审后发。作者可验证目录、提交更新或签发独立发布凭据。管理员在「管理」中邀请会员、单独授予审核权限。审核员不能自审。详见[使用和复审规则](docs/live-guide.md)。
 
@@ -57,14 +72,6 @@ npm run live:local
 - [产品方向与路线图](docs/product-roadmap.md)说明服务对象、原站直达、质量准入、更新复审和各阶段验收。
 - 产品参考包括 [W3Cay 的网站策展与投稿流程](docs/product-roadmap.md#向-w3cay-学习的产品做法)和 [Wander 的站长互荐与随机探索](docs/product-roadmap.md#向-wander-学习的产品做法)。
 - [贡献指南](CONTRIBUTING.md)说明如何运行、从哪里读代码、接手哪些议题以及怎样验证改动。
-
-## 一起做
-
-欢迎在 Issues 里分享你愿意向别人推荐的个人网站、你在手机上遇到的操作问题，或你想认领的改进。适合协作的方向有三项。
-
-- **作者认领**。验证更多托管平台的纯文本文件发布流程，收集认领遇到的困难。
-- **巡检用例**。补充课程笔记、数据演示、工具等常见页面的功能验收样本，测量误报和漏报。
-- **搜索与发现**。改进移动端切换与回到原位置的体验，试验不同类型的作品怎样被有兴趣的人发现。
 
 ## 启动
 
