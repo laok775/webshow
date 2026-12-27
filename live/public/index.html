@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111314">
+  <meta name="description" content="在 Webshow 发现独立网站。试试个人创作的工具、科学实验与互动网页，直接访问作者原站。">
+  <title>Webshow · 发现独立网站</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/main.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a href="/" class="brand" aria-label="Webshow 首页"><img src="/mark.svg" alt="" width="31" height="31">webshow<span>.</span></a>
+    <nav aria-label="浏览">
+      <a href="#discover" aria-current="page">发现</a>
+      <a href="#saved">收藏</a>
+      <a href="#studio">投稿</a>
+      <a href="#review" id="review-link" hidden>审核台</a>
+      <a href="#manage" id="manage-link" hidden>管理</a>
+    </nav>
+    <div class="account">
+      <button id="notices" class="bare" aria-label="通知" hidden></button>
+      <button id="account" class="outline" disabled>登录</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="discover-page" aria-labelledby="headline">
+    <div class="intro">
+      <div class="baseline">
+        <h1 id="headline">发现独立网站</h1>
+        <button id="topics" class="link">主题合集</button>
+      </div>
+      <div class="search-group">
+        <label class="search"><input type="search" id="search" aria-label="搜索网站" maxlength="160" placeholder="搜索作品、作者、域名"></label>
+        <button class="outline" id="shuffle" disabled>随机看看</button>
+      </div>
+    </div>
+    <div class="row filters" id="filters" aria-label="分类"></div>
+    <div id="restriction" hidden class="row"><span></span><button class="link"></button></div>
+    <div id="loading" class="empty" role="status">正在载入作品…</div>
+    <div class="spotlight" hidden id="feature">
+      <article class="browser">
+        <div class="bar">
+          <i aria-hidden="true"></i>
+          <span id="address"></span>
+          <a id="expand" target="_blank" rel="noopener noreferrer" aria-label="新标签页打开作品"></a>
+        </div>
+        <div id="frame"></div>
+      </article>
+      <aside aria-labelledby="name">
+        <div class="row tags"><span id="category" class="tag"></span><span id="source" class="muted"></span>
+          <button class="bare" id="more" aria-label="更多操作"></button></div>
+        <h2 id="name" tabindex="-1"></h2>
+        <p id="author" class="muted"></p>
+        <p id="description"></p>
+        <div class="try"><span>试一试</span><p id="task"></p></div>
+        <div class="row opens">
+          <a id="open" class="primary" target="_blank" rel="noopener noreferrer">打开作者原站</a>
+          <button id="save" class="outline" aria-pressed="false">收藏</button>
+        </div>
+        <div class="row interact">
+          <button id="like" class="bare" aria-pressed="false"></button>
+          <button id="discuss" class="bare"></button>
+          <div class="row steps">
+            <button id="prev" class="outline" aria-label="上一个作品"></button>
+            <span id="position" aria-live="polite"></span>
+            <button id="next" class="outline" aria-label="下一个作品"></button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <section id="browse" hidden>
+      <div class="row"><h2>继续探索</h2><span class="muted" id="count"></span></div>
+      <div class="tiles" id="tiles"></div>
+      <button id="load-more" class="outline" hidden>加载更多</button>
+    </section>
+  </section>
+  <section id="workspace" hidden></section>
+</main>
+<footer class="wrap">
+  <span>Webshow · 独立网站发现</span>
+  <button class="link" id="about">使用规则与隐私</button>
+  <button class="link" id="contact">联系与反馈</button>
+  <span id="policy"></span>
+</footer>
+<dialog id="dialog" aria-labelledby="modal-title">
+  <div class="row dialog-head">
+    <h2 id="modal-title"></h2>
+    <button id="close" class="bare" aria-label="关闭"></button>
+  </div>
+  <div id="modal"></div>
+  <p id="error" class="error" role="alert" hidden></p>
+</dialog>
+<div id="status" role="status" hidden></div>
+<noscript>请启用 JavaScript 来浏览作品。</noscript>
+</body>
+</html>

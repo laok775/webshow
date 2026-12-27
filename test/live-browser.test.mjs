@@ -1,0 +1,231 @@
+import { test } from 'node:test'
+import { strict as assert } from 'node:assert'
+import { chromium } from 'playwright'
+import { fixture, example } from './live-helper.mjs'
+import { issueInvite } from '../live/auth.mjs'
+
+const get = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' })
+const nav = async (page, name) => {
+  const target = page.getByRole('link', { name, exact: true })
+  await target.click()
+  await visible(page.locator('nav [aria-current=page]').filter({ hasText: name }))
+}
+const visible = async (node) => node.first().waitFor({ state: 'visible' })
+const opened = async (page, origin) => {
+  await page.goto(origin)
+  await visible(page.locator('#name'))
+}
+async function browser(t) {
+  const b = await chromium.launch({ channel: process.env.WEBSHOW_BROWSER_CHANNEL || undefined })
+  const errors = [],
+    requests = []
+  const page = async (width = 1280) => {
+    const p = await b.newPage({ viewport: { width, height: 860 }, hasTouch: width < 600 })
+    p.setDefaultTimeout(6000)
+    p.on('pageerror', (error) => errors.push(error.message))
+    p.on('request', (req) => {
+      if (req.url().startsWith('https://')) requests.push(new URL(req.url()).hostname)
+    })
+    return p
+  }
+  t.after(async () => {
+    await b.close()
+    assert.deepEqual(errors, [])
+    assert.deepEqual(requests, [])
+  })
+  return page
+}
+
+test('正式页面 · 桌面与触屏发现、真实互动预览、设备筛选和游客收藏', { timeout: 60000 }, async (t) => {
+  const { origin } = await fixture(t)
+  const create = await browser(t)
+  const p = await create()
+  await opened(p, origin)
+  assert.match(await p.locator('#name').innerText(), /网络检测/)
+  assert.equal(await p.locator('iframe').count(), 0)
+  const original = await p.locator('#open').getAttribute('href')
+  await get(p, '更多操作').click()
+  await get(p, '复制原站地址').click()
+  assert.equal(await p.locator('dialog code').innerText(), original)
+  await get(p, '关闭').click()
+  await p.locator('#save').click()
+  await nav(p, '收藏')
+  await visible(p.getByRole('heading', { name: '我的收藏' }))
+  const download = p.waitForEvent('download')
+  await get(p, '导出收藏').click()
+  const saved = await download
+  assert.equal(saved.suggestedFilename(), 'webshow-saved.json')
+  await nav(p, '发现')
+  await visible(p.getByRole('heading', { name: '发现独立网站' }))
+  await p.locator('#search').fill('画幅 1200')
+  await visible(p.getByRole('heading', { name: '画幅换算器' }))
+  const frame = p.frameLocator('#frame iframe')
+  await frame.getByLabel('宽度（像素）').fill('1200')
+  await frame.getByRole('button', { name: '4:3', exact: true }).click()
+  await visible(frame.getByText('1200 × 900 px', { exact: true }))
+  await p.reload()
+  await visible(p.getByRole('heading', { name: '画幅换算器' }))
+  await get(p, '主题合集').click()
+  await get(p, /科学实验室/).click()
+  await visible(p.getByRole('heading', { name: '科学实验室' }))
+  await get(p, '随机看看').click()
+  await get(p, '全部').click()
+  await get(p, '默认排序').click()
+  await p.locator('#modal').getByText('按兴趣优先', { exact: true }).click()
+  await visible(get(p, '按兴趣优先'))
+  const m = await create(390)
+  await opened(m, origin)
+  await visible(m.getByRole('heading', { name: '轨道实验室' }))
+  const session = await m.context().newCDPSession(m)
+  const rect = await m.locator('.bar').boundingBox()
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: 170, y: rect.y + 20 }],
+  })
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: 170, y: rect.y - 72 }],
+  })
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await visible(m.getByRole('heading', { name: '信号与系统笔记' }))
+  await get(m, '显示全部设备').click()
+  await m.locator('#search').fill('网络检测')
+  await visible(m.getByRole('heading', { name: /网络检测/ }))
+  for (const width of [320, 360, 375, 390, 414, 680, 681, 768, 1024, 1440]) {
+    await m.setViewportSize({ width, height: 800 })
+    const dimensions = await m.evaluate(() => [
+      document.documentElement.scrollWidth,
+      ...Array.from(
+        document.querySelectorAll('#filters button, #topics'),
+        (n) => n.getBoundingClientRect().right
+      ),
+    ])
+    assert(Math.max(...dimensions) <= width + 1, '横向溢出 ' + width)
+  }
+})
+
+test(
+  '正式页面 · 随机探索同一轮不重复，保留进度，换分类时继续遵守筛选和下架状态',
+  { timeout: 60000 },
+  async (t) => {
+    const { origin, db } = await fixture(t)
+    const create = await browser(t)
+    const p = await create()
+    await opened(p, origin)
+    const title = () => p.locator('#name').innerText()
+    const visited = new Set([await title()])
+    const shuffle = get(p, '随机看看')
+    for (let n = 1; n < 6; n++) {
+      if (n === 3) {
+        await p.reload()
+        await visible(p.locator('#name'))
+        assert(visited.has(await title()))
+      }
+      await shuffle.click()
+      visited.add(await title())
+      assert.equal(visited.size, n + 1)
+    }
+    await shuffle.click()
+    await visible(get(p, '再看一轮'))
+    const last = await title()
+    await get(p, '再看一轮').click()
+    assert.notEqual(await title(), last)
+    await get(p, '实用工具').click()
+    await visible(p.locator('#category').filter({ hasText: '实用工具' }))
+    db.prepare("UPDATE works SET status='paused' WHERE kind!='lab'").run()
+    await p.reload()
+    await visible(p.locator('#name'))
+    for (let n = 0; n < 2; n++) {
+      await shuffle.click()
+      if (await get(p, '再看一轮').isVisible()) await get(p, '再看一轮').click()
+      assert(['画幅换算器', '色值工坊'].includes(await title()))
+    }
+    await shuffle.click()
+    await get(p, '换个分类').click()
+    assert.equal(await get(p, '全部').getAttribute('aria-pressed'), 'true')
+    assert.equal(await p.locator('#position').innerText(), '1 / 5')
+  }
+)
+
+test('正式页面 · 两个独立会话完成注册、投稿、审核、互动与撤回', { timeout: 90000 }, async (t) => {
+  const { origin, db } = await fixture(t)
+  const create = await browser(t)
+  const manager = await create()
+  const author = await create(390)
+  const register = async (page, code, name) => {
+    await opened(page, origin)
+    await get(page, '登录').click()
+    await get(page, '使用邀请码注册').click()
+    await page.getByLabel('用户名').fill(name)
+    await page.locator('[name=code]').fill(code)
+    await page.locator('[name=password]').fill(crypto.randomUUID())
+    await page.locator('[name=accept]').check()
+    await get(page, '注册并登录').click()
+    const recovery = page.locator('dialog code')
+    await visible(recovery)
+    const original = await recovery.innerText()
+    await page.keyboard.press('Escape')
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+    )
+    assert.equal(await recovery.innerText(), original)
+    assert(await page.locator('dialog').isVisible())
+    await get(page, '已妥善保存，继续使用').click()
+    await visible(get(page, name))
+    assert.equal(await recovery.count(), 0)
+  }
+  await register(manager, issueInvite(db, null, 'admin').code, '编辑部')
+  await nav(manager, '管理')
+  await get(manager, '创建邀请码').click()
+  const code = await manager.locator('dialog code').innerText()
+  await get(manager, '关闭').click()
+  await register(author, code, '许同学')
+  assert.equal(await author.locator('#review-link').isVisible(), false)
+  await nav(author, '投稿')
+  await get(author, '新建投稿').click()
+  for (const field of ['url', 'name', 'author', 'description', 'task', 'expected']) {
+    await author.locator('#modal [name=' + field + ']').fill(example[field])
+  }
+  await author.locator('[name=role]').selectOption('我是作者')
+  await author.locator('[name=consent]').check()
+  await get(author, '提交审核').click()
+  await visible(author.getByText('待审核', { exact: true }))
+  await get(author, '按日查看').click()
+  assert.equal(await author.locator('dialog meter').count(), 30)
+  assert.equal(await author.locator('dialog').evaluate((d) => d.scrollWidth > d.clientWidth), false)
+  await get(author, '关闭').click()
+  await nav(manager, '审核台')
+  await get(manager, '审核投稿').click()
+  for (const name of ['content', 'functional']) await manager.locator('[name=' + name + ']').check()
+  await manager.locator('[name=note]').fill('实测入射角与折射角联动，来源符合要求。')
+  await get(manager, '通过并收录').click()
+  await visible(get(manager, '已收录 2'))
+  await nav(author, '发现')
+  await author.locator('#search').fill(example.name)
+  await visible(author.locator('#name').filter({ hasText: example.name }))
+  await get(author, '点赞').click()
+  await get(author, '讨论').click()
+  await author.locator('[name=text]').fill('角度读数很直观')
+  await get(author, '提交审核').click()
+  await visible(author.getByText('仅自己可见 · 待审核'))
+  await get(author, '关闭').click()
+  await get(manager, '刷新记录').click()
+  await get(manager, '留言 1').click()
+  await get(manager, '通过留言').click()
+  await get(manager, '确认发布').click()
+  await visible(get(manager, '留言 0'))
+  const guest = await create()
+  await opened(guest, origin)
+  await guest.locator('#search').fill(example.name)
+  await visible(guest.getByRole('heading', { name: example.name }))
+  await get(guest, '讨论 1').click()
+  await visible(guest.getByText('角度读数很直观'))
+  await nav(author, '投稿')
+  await get(author, '撤回').click()
+  await get(author, '确认撤回').click()
+  await visible(author.getByText('已撤回', { exact: true }))
+  await guest.reload()
+  await visible(guest.getByText('没有符合条件的作品。'))
+  assert.equal(await guest.locator('#open').getAttribute('href'), null)
+})

@@ -1,0 +1,37 @@
+[Unit]
+Description=Webshow application
+After=network.target time-set.target
+StartLimitIntervalSec=120
+StartLimitBurst=8
+
+[Service]
+User=webshow
+Group=webshow
+WorkingDirectory=/opt/webshow/current
+EnvironmentFile=/etc/webshow/server.env
+ExecStart=/opt/webshow/current/bin/node --max-old-space-size=224 live/server.mjs
+Restart=on-failure
+RestartSec=4
+TimeoutStopSec=40
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/webshow
+InaccessiblePaths=/var/backups/webshow
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+TasksMax=80
+MemoryMax=768M
+LimitNOFILE=2048
+
+[Install]
+WantedBy=multi-user.target

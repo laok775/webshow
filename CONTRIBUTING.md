@@ -1,10 +1,25 @@
 # 参与 Webshow
 
+[开发进展](docs/progress.md)列出当前版本、已验证范围和可以接手的任务。功能合入或完成设备验收后，请同步更新进展页及相关议题，写明复现方式、实测条件和仍待核对的部分。
+
 先读[产品方向与路线图](docs/product-roadmap.md)，再从 [GitHub Issues](https://github.com/sherlock-miller/webshow/issues) 选一个问题。推荐作品可写明具体原站 URL、作者、适用设备、用户可以完成的任务和预期结果。认领开发任务时，可以在对应 Issue 说明计划解决的场景和验证方式，方便其他人接续。
 
 改动发现卡片时，检查读者还能一眼看到原站是谁、进去能做什么、怎样打开它。改动收录或巡检时，用同一条记录验证发现页和搜索结果的可分发状态，复审时记录检查的是哪个版本。新增样例时，覆盖不同形式的网页，并写下核心任务、成功结果和适用设备。这些规则帮助大家在独立实现功能时保持同一个产品方向。
 
-## 本地开发
+## 单机版开发
+
+使用 Node.js 24 并运行 `npm ci`。按 [README 的单机版说明](README.md#单机版) 在隔离目录启动测试实例。实验时用 `WEBSHOW_LIVE_DIR` 指向试验库，避免操作正式数据。
+
+| 想改哪里 | 入口 |
+| --- | --- |
+| 请求、数据、登录和权限 | [服务入口](live/server.mjs)、[接口](live/api.mjs)、[数据](live/db.mjs)、[身份](live/auth.mjs) |
+| 投稿、作者验证和分发 | [作品](live/works.mjs)、[检查调度](live/checks.mjs)、[受限请求](live/probe.mjs)、[检查中继](live/relay.mjs) |
+| 互动和审核 | [社区与管理](live/community.mjs)、[页面脚本](live/public/app.js) |
+| 运维与验收 | [管理命令](live/admin.mjs)、[Linux 安装](deploy/install.sh)、[发布脚本](scripts/package-live.mjs)、[验收记录](docs/validation.md) |
+
+`npm run test:live` 仅运行单机版回归，`npm test` 同时覆盖演示服务和离线版。外站用替身响应，测试不得使用真实邀请码、业务库和第三方作者的私密内容。修改权限、作者认领或发布通知时，用独立的用户会话验证角色隔离、过期、重复操作和撤销。修改部署脚本后按[运维手册](docs/deployment.md)在可丢弃的环境复核全新安装、升级、备份和恢复。
+
+## 演示版开发
 
 按 [README 的启动步骤](README.md#启动)安装 Node.js 24 或更新版本、项目依赖和 Playwright Chromium。启动后，`127.0.0.1:4173` 是发现页和巡检台，`127.0.0.1:4174` 模拟作者原站。审查状态存于 `.webshow/audit.sqlite`，收藏保存在浏览器本地。
 

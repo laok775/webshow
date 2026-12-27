@@ -1,0 +1,505 @@
+import {
+  $,
+  el,
+  button,
+  modal,
+  close,
+  guard,
+  toast,
+  state,
+  hint,
+  request,
+  icon,
+  actionPath,
+  group,
+  row,
+} from './ui.js'
+import { submissionChoices } from './choices.js'
+import { discuss, more } from './community.js'
+import { login } from './account.js'
+
+function storage(kind, key, value) {
+  try {
+    if (value === undefined) return JSON.parse(window[kind].getItem('webshow/live/' + key))
+    window[kind].setItem('webshow/live/' + key, JSON.stringify(value))
+    return true
+  } catch {
+    return null
+  }
+}
+const local = (key, value) => storage('localStorage', key, value)
+const tab = (key, value) => storage('sessionStorage', key, value)
+const norm = (s) => s.normalize('NFKC').toLowerCase()
+const categories = ['全部', ...submissionChoices.type]
+const collections = [
+  {
+    title: '科学实验室',
+    copy: '尝试一个实验，再读懂背后的原理。',
+    match: (s) => ['科研演示', '课程笔记'].includes(s.type),
+  },
+  {
+    title: '设计工作台',
+    copy: '从颜色、画幅到图形创作。',
+    match: (s) => /图形|画幅|颜色|色值|设计|配色|图像/.test(s.name + s.description),
+  },
+  {
+    title: '夜空漫游',
+    copy: '探索星球与亮着灯的城市。',
+    match: (s) => /夜空|行星|星系|轨道|深夜/.test(s.name + s.description),
+  },
+]
+const small = matchMedia('(max-width:680px)')
+const initial = tab('view') || {}
+const viewed = tab('viewed')
+const seen = new Set(Array.isArray(viewed) ? viewed.filter((id) => typeof id === 'string') : [])
+const shared = new URLSearchParams(location.search).get('work')
+let selection = shared || initial.id
+let category = shared ? '全部' : initial.filter || '全部'
+let showAll = !shared && initial.small === small.matches && initial.showAll === true
+let savedOnly = false,
+  limit = 12,
+  refresh,
+  ready = false
+function readSaved(fallback = []) {
+  const value = local('saved')
+  return new Set(Array.isArray(value) ? value.filter((id) => typeof id === 'string') : fallback)
+}
+let saved = readSaved()
+let scroll = shared ? 0 : initial.scroll
+let preference = false
+let previousView
+const currentPreference = () => 'preference-' + (state.user?.id ?? 'guest')
+const supports = (site) => site.device !== (small.matches ? '仅桌面' : '仅手机')
+const current = () => state.sites.find((site) => site.id === selection)
+const inDiscovery = () => !$('discover-page').hidden
+
+function artwork(site) {
+  const type = site.external ? 'external mode-' + categories.indexOf(site.type) : site.id
+  const art = el('span', 'art ' + type, el('i'), el('i'), el('i'), el('i'))
+  art.setAttribute('aria-hidden', 'true')
+  return art
+}
+function frame(site) {
+  const box = $('frame')
+  const key = site.id + '/' + site.version
+  if (box.dataset.key === key) return
+  box.dataset.key = key
+  if (site.external) {
+    const url = new URL(site.url)
+    const art = artwork(site)
+    art.append(
+      el(
+        'div',
+        'poster-copy',
+        el('small', '', 'WEBSHOW  /  ' + site.type),
+        el('strong', '', url.hostname),
+        el('span', '', site.device + '   ·   ' + site.login)
+      )
+    )
+    box.replaceChildren(art)
+  } else {
+    const frame = el('iframe')
+    frame.setAttribute('sandbox', 'allow-scripts')
+    frame.title = site.name + ' · 互动预览'
+    frame.src = site.url
+    box.replaceChildren(frame)
+  }
+}
+
+function filtered() {
+  const words = norm($('search').value.trim()).split(/\s+/)
+  const topic = collections.find((c) => c.title === category)
+  const matches = state.sites.filter((site) => {
+    if (savedOnly && !saved.has(site.id)) return false
+    if (!(topic ? topic.match(site) : category === '全部' || category === site.type)) return false
+    const source = norm(
+      [
+        site.name,
+        site.type,
+        site.author,
+        site.url,
+        site.description,
+        site.task,
+        site.expected,
+        site.device,
+        site.login,
+        ...collections.filter((c) => c.match(site)).map((c) => c.title),
+      ].join(' ')
+    )
+    return words.every((word) => source.includes(word))
+  })
+  if (preference && !savedOnly) {
+    const relevant = new Set(
+      state.sites.filter((s) => saved.has(s.id) || state.likes.includes(s.id)).map((s) => s.type)
+    )
+    matches.sort((a, b) => Number(relevant.has(b.type)) - Number(relevant.has(a.type)))
+  }
+  const hidden = matches.filter((s) => !supports(s)).length
+  return { hidden, list: showAll ? matches : matches.filter(supports) }
+}
+
+function reset() {
+  $('search').value = ''
+  category = '全部'
+  selection = null
+  limit = 12
+  showAll = false
+}
+
+function filters() {
+  const buttons = categories.map((name) => {
+    const node = button(
+      name,
+      () => {
+        category = name
+        limit = 12
+        selection = null
+        paint()
+      },
+      'chip'
+    )
+    node.ariaPressed = String(category === name)
+    return node
+  })
+  if (savedOnly) {
+    const download = button(
+      '导出收藏',
+      () => {
+        const items = state.sites
+          .filter((s) => saved.has(s.id))
+          .map(({ name, url, author }) => ({ name, url, author }))
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' })
+        )
+        const a = Object.assign(el('a'), { href: url, download: 'webshow-saved.json' })
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(url), 2000)
+      },
+      'link sort'
+    )
+    download.disabled = !state.sites.some((s) => saved.has(s.id))
+    buttons.push(download)
+  } else {
+    const sort = button(
+      preference ? '按兴趣优先' : '默认排序',
+      () => {
+        modal(
+          '作品排序',
+          button('默认排序', () => choose(false)),
+          hint('优先展示最近复核的独立网站，再展示站内作品。'),
+          button('按兴趣优先', () => choose(true)),
+          hint('在浏览器中将与你收藏、点赞作品同类的内容排在前面。没有记录时保持默认排序。')
+        )
+        function choose(on) {
+          preference = on
+          local(currentPreference(), on)
+          selection = null
+          close()
+          paint()
+        }
+      },
+      'link sort'
+    )
+    sort.append(icon('next'))
+    buttons.push(sort)
+  }
+  $('filters').replaceChildren(...buttons)
+}
+
+function renderTiles(list) {
+  const others = list.filter((s) => s.id !== selection)
+  $('browse').hidden = !others.length
+  $('count').textContent = '另有 ' + others.length + ' 件作品'
+  $('tiles').replaceChildren(
+    ...others.slice(0, limit).map((site) => {
+      const tile = button(
+        '',
+        () => {
+          selection = site.id
+          paint()
+          $('name').focus({ preventScroll: true })
+          $('feature').scrollIntoView({ block: 'nearest' })
+        },
+        'tile'
+      )
+      tile.append(
+        artwork(site),
+        el(
+          'div',
+          'tile-body',
+          el('small', '', site.type),
+          el('strong', '', site.name),
+          el('span', '', site.author)
+        ),
+        icon('arrow')
+      )
+      return tile
+    })
+  )
+  $('load-more').hidden = limit >= others.length
+}
+
+function paint() {
+  if (!ready || !inDiscovery()) return
+  const { list, hidden } = filtered()
+  const collection = collections.find((c) => c.title === category)
+  $('headline').textContent = savedOnly ? '我的收藏' : collection?.title || '发现独立网站'
+  $('topics').hidden = savedOnly
+  $('topics').ariaPressed = String(Boolean(collection))
+  filters()
+  const restriction = $('restriction')
+  restriction.hidden = !hidden && !showAll
+  restriction.querySelector('span').textContent = showAll
+    ? '已显示全部设备的作品。'
+    : '已隐藏 ' + hidden + ' 个仅适合' + (small.matches ? '桌面' : '手机') + '的作品。'
+  const toggle = restriction.querySelector('button')
+  toggle.textContent = showAll ? '只看适配作品' : '显示全部设备'
+  toggle.onclick = () => {
+    showAll = !showAll
+    paint()
+  }
+  $('feature').hidden = !list.length
+  $('loading').hidden = Boolean(list.length)
+  $('shuffle').disabled = list.length < 2
+  if (!list.length) {
+    $('browse').hidden = true
+    $('frame').replaceChildren()
+    delete $('frame').dataset.key
+    for (const id of ['expand', 'open']) $(id).removeAttribute('href')
+    const none = savedOnly && !saved.size
+    $('loading').replaceChildren(
+      hint(none ? '还没有收藏。点击作品旁的书签，留到下次看。' : '没有符合条件的作品。'),
+      button(none ? '去发现' : '清除筛选', () => {
+        reset()
+        if (none) location.hash = 'discover'
+        else paint()
+      })
+    )
+    if (savedOnly && !state.user)
+      $('loading').append(hint('游客收藏保存在当前浏览器。登录后可跨设备收藏。'))
+    remember()
+    return
+  }
+  const site = list.find((s) => s.id === selection) || list[0]
+  selection = site.id
+  if (!seen.has(site.id)) {
+    seen.add(site.id)
+    tab('viewed', [...seen])
+  }
+  const remaining = list.filter((s) => !seen.has(s.id)).length
+  $('shuffle').title = remaining ? '还有 ' + remaining + ' 件没看过的作品' : '这一组已经看完'
+  const index = list.indexOf(site)
+  const addr = new URL(site.url)
+  $('address').textContent = site.external ? addr.host + addr.pathname : 'Webshow  /  ' + site.name
+  $('address').title = site.url
+  $('name').textContent = site.name
+  $('category').textContent = site.type
+  $('source').textContent = site.external ? (site.verified ? '作者已认领' : '人工收录') : '本站作品'
+  $('author').textContent = site.author
+  $('description').textContent = site.description
+  $('task').textContent = site.task + ' ' + site.expected
+  $('open').href = $('expand').href = site.url
+  $('open').replaceChildren(site.external ? '打开作者原站' : '单独打开作品', icon('arrow'))
+  const marked = saved.has(site.id)
+  $('save').ariaPressed = String(marked)
+  $('save').replaceChildren(icon('save'), marked ? '已收藏' : '收藏')
+  $('like').ariaPressed = String(state.likes.includes(site.id))
+  $('like').replaceChildren(icon('like'), site.likes ? '赞 ' + site.likes : '点赞')
+  $('discuss').replaceChildren(icon('comment'), site.replies ? '讨论 ' + site.replies : '讨论')
+  $('position').textContent = index + 1 + ' / ' + list.length
+  $('prev').disabled = $('next').disabled = list.length < 2
+  frame(site)
+  renderTiles(list)
+  remember()
+}
+
+function shuffle() {
+  const { list } = filtered()
+  if (list.length < 2) return
+  const fresh = list.filter((site) => site.id !== selection && !seen.has(site.id))
+  function choose(candidates) {
+    selection = candidates[Math.floor(Math.random() * candidates.length)].id
+    paint()
+  }
+  if (fresh.length) return choose(fresh)
+  modal(
+    '这一组已看完',
+    hint('本次浏览已看过当前筛选中的 ' + list.length + ' 件作品。可以再随机逛一轮，或换个分类。'),
+    row(
+      button(
+        '再看一轮',
+        () => {
+          close()
+          for (const site of list) seen.delete(site.id)
+          seen.add(selection)
+          choose(list.filter((site) => site.id !== selection))
+        },
+        'primary'
+      ),
+      button('换个分类', () => {
+        close()
+        reset()
+        paint()
+        $('filters').querySelector('button')?.focus()
+      })
+    )
+  )
+}
+
+function advance(offset) {
+  const { list } = filtered()
+  if (list.length < 2) return
+  const index = list.findIndex((s) => s.id === selection)
+  selection = list[(index + offset + list.length) % list.length].id
+  paint()
+}
+
+function remember() {
+  if (ready && inDiscovery())
+    tab('view', {
+      filter: category,
+      id: selection,
+      search: $('search').value,
+      scroll: window.scrollY,
+      showAll,
+      small: small.matches,
+    })
+}
+
+export function showWork(id) {
+  reset()
+  previousView = false
+  selection = id
+  showAll = Boolean(current() && !supports(current()))
+  close()
+  if (location.hash !== '#discover') location.hash = 'discover'
+  else paint()
+  window.scrollTo(0, 0)
+}
+
+export function display(savedPage = false) {
+  saved = state.user ? new Set(state.saves) : readSaved([...saved])
+  preference = Boolean(local(currentPreference()))
+  if (previousView === undefined) {
+    $('search').value = shared ? '' : initial.search || ''
+    if (shared && !current()) {
+      toast('此作品已暂停推荐或暂不可用。')
+      selection = null
+    }
+    if (shared && current()) showAll = !supports(current())
+    if (shared) history.replaceState(null, '', '/' + location.hash)
+  } else if (previousView !== savedPage) reset()
+  savedOnly = previousView = savedPage
+  ready = true
+  paint()
+  if (scroll) {
+    window.scrollTo(0, scroll)
+    scroll = null
+  }
+}
+
+export function setupDiscovery(refreshData) {
+  refresh = refreshData
+  document.querySelector('.search').prepend(icon('search'))
+  $('shuffle').prepend(icon('shuffle'))
+  $('topics').prepend(icon('topics'))
+  for (const id of ['prev', 'next', 'more', 'expand']) $(id).append(icon(id === 'expand' ? 'arrow' : id))
+  $('load-more').onclick = () => {
+    limit += 12
+    paint()
+  }
+  $('prev').onclick = () => advance(-1)
+  $('next').onclick = () => advance(1)
+  $('shuffle').onclick = shuffle
+  $('topics').onclick = () =>
+    modal(
+      '主题合集',
+      ...collections.map((c) => {
+        const count = state.sites.filter((site) => c.match(site) && (showAll || supports(site))).length
+        const node = button(
+          '',
+          () => {
+            reset()
+            category = c.title
+            close()
+            paint()
+          },
+          'topic'
+        )
+        node.append(group(el('strong', '', c.title + ' · ' + count), hint(c.copy)), icon('right'))
+        node.disabled = !count
+        return node
+      })
+    )
+  $('search').oninput = () => {
+    limit = 12
+    paint()
+  }
+  $('like').onclick = guard($('like'), async () => {
+    if (!state.user) return login()
+    const site = current()
+    const on = !state.likes.includes(site.id)
+    Object.assign(state, await request(actionPath(site, 'like'), { on }))
+    site.likes += on ? 1 : -1
+    paint()
+  })
+  $('save').onclick = guard($('save'), async () => {
+    const site = current()
+    const on = !saved.has(site.id)
+    if (state.user) {
+      Object.assign(state, await request(actionPath(site, 'save'), { on }))
+      saved = new Set(state.saves)
+    } else {
+      if (on) saved.add(site.id)
+      else saved.delete(site.id)
+      if (!local('saved', [...saved])) toast('浏览器存储不可用，收藏只保留到当前页面关闭。')
+      else if (on) toast('已收藏到本浏览器。')
+    }
+    paint()
+  })
+  $('discuss').onclick = guard($('discuss'), () => discuss(current(), refresh))
+  $('more').onclick = () => more(current(), refresh)
+  for (const key of ['open', 'expand'])
+    $(key).addEventListener('click', () => {
+      remember()
+      void request(actionPath(current(), 'open'), {}, { keepalive: true }).catch(() => {})
+    })
+  small.addEventListener('change', () => {
+    showAll = false
+    paint()
+  })
+  window.addEventListener('pagehide', remember)
+  window.addEventListener('keydown', (event) => {
+    if (
+      !ready ||
+      !inDiscovery() ||
+      $('dialog').open ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.target.closest('input,textarea,button,a,select')
+    )
+      return
+    if (['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'].includes(event.key)) {
+      event.preventDefault()
+      advance(['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1)
+    }
+  })
+  let start
+  $('feature').addEventListener('pointerdown', (e) => {
+    start =
+      e.pointerType === 'touch' && e.target.closest('.bar,.steps,.art') && !e.target.closest('a,button')
+        ? e
+        : null
+  })
+  $('feature').addEventListener('pointercancel', () => {
+    start = null
+  })
+  $('feature').addEventListener('pointerup', (e) => {
+    if (!start || e.pointerId !== start.pointerId) return
+    const dy = e.clientY - start.clientY,
+      dx = e.clientX - start.clientX
+    start = null
+    if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.5) advance(dy < 0 ? 1 : -1)
+  })
+}

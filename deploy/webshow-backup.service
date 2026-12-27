@@ -1,0 +1,20 @@
+[Unit]
+Description=Create and verify Webshow SQLite backup
+After=webshow.service
+
+[Service]
+Type=oneshot
+User=webshow
+Group=webshow
+WorkingDirectory=/opt/webshow/current
+Environment=WEBSHOW_LIVE_DIR=/var/lib/webshow
+ExecStart=/opt/webshow/current/bin/node live/admin.mjs backup /var/backups/webshow 14
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+PrivateNetwork=true
+ReadWritePaths=/var/lib/webshow /var/backups/webshow
+CapabilityBoundingSet=

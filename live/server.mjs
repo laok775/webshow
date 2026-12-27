@@ -1,0 +1,187 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { isIP } from 'node:net'
+import { createServer } from 'node:http'
+import { catalog } from '../catalog.mjs'
+import { renderSite } from '../sites.mjs'
+import { createAPI } from './api.mjs'
+import { digest } from './auth.mjs'
+import { createChecks } from './checks.mjs'
+import { openDB, fail, checkClock } from './db.mjs'
+import { relayServer } from './relay.mjs'
+
+const here = (path) => new URL(path, import.meta.url)
+const csp =
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+const labCsp =
+  "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox allow-scripts"
+const types = {
+  html: 'text/html',
+  js: 'text/javascript',
+  css: 'text/css',
+  svg: 'image/svg+xml',
+  txt: 'text/plain',
+}
+
+export function configFromEnv(env = process.env, local = false) {
+  const port = Number(env.WEBSHOW_LIVE_PORT ?? 4310)
+  const tunnel = Number(env.WEBSHOW_TUNNEL_PORT ?? 0)
+  for (const p of [port, tunnel])
+    if (!Number.isInteger(p) || p < 0 || p > 65535 || (p > 0 && p < 1024)) {
+      throw new Error('无效的监听端口。')
+    }
+  const url = URL.parse(env.WEBSHOW_LIVE_ORIGIN)
+  if (!local && (!port || !url || url.protocol !== 'https:' || url.origin !== env.WEBSHOW_LIVE_ORIGIN)) {
+    throw new Error('正式服务必须指定 WEBSHOW_LIVE_ORIGIN，格式为 https://域名，不含路径及尾斜杠。')
+  }
+  const contact = (env.WEBSHOW_CONTACT ?? '').trim()
+  if (!local && (!contact || contact.length > 150))
+    throw new Error('请通过 WEBSHOW_CONTACT 指定运营者联系方式。')
+  if (!['on', 'off', 'relay', undefined].includes(env.WEBSHOW_EXTERNAL))
+    throw new Error('WEBSHOW_EXTERNAL 只能为 on、off 或 relay。')
+  if (local && env.NODE_ENV === 'production') throw new Error('生产环境不能使用 --local。')
+  return {
+    port,
+    origin: local ? null : url.origin,
+    contact: contact || '本机测试，请联系部署者',
+    tunnel: tunnel ? 'http://127.0.0.1:' + tunnel : null,
+    policy: env.WEBSHOW_FOOTER || '',
+    relay: env.WEBSHOW_EXTERNAL === 'relay',
+    enabled: (env.WEBSHOW_EXTERNAL ?? (local ? 'off' : 'on')) !== 'off',
+  }
+}
+
+function staticFiles() {
+  const files = new Map()
+  function add(path, type, body, lab = false) {
+    files.set(path, { type: types[type] + '; charset=utf-8', body, lab, tag: '"' + digest(body) + '"' })
+  }
+  for (const name of readdirSync(here('public/'))) {
+    if (!/^[\w-]+\.(html|css|js|svg|txt)$/.test(name)) continue
+    add(name === 'index.html' ? '/' : '/' + name, name.split('.').pop(), readFileSync(here('public/' + name)))
+  }
+  if (!files.has('/')) throw new Error('正式服务前端文件不完整。')
+  add('/choices.js', 'js', readFileSync(here('../public/choices.js')))
+  for (const site of catalog) add('/lab/' + site.id, 'html', renderSite(site, { broken: false }), true)
+  return files
+}
+
+function json(res, status, value) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+  res.end(JSON.stringify(value))
+}
+
+export async function start({ config = configFromEnv(), dir, probe, auto = true } = {}) {
+  const assets = staticFiles()
+  const db = openDB(dir)
+  const relay = config.relay
+    ? await relayServer(dir).catch((error) => {
+        db.close()
+        throw error
+      })
+    : null
+  const checks = createChecks(db, {
+    enabled: config.enabled,
+    probe: relay?.probe ?? probe,
+    connected: relay?.connected,
+  })
+  const api = createAPI(db, checks, config)
+  let origin,
+    closing = false
+  const server = createServer(
+    {
+      requestTimeout: 20000,
+      headersTimeout: 10000,
+      maxHeaderSize: 16384,
+      keepAliveTimeout: 5000,
+      connectionsCheckingInterval: 3000,
+    },
+    async (req, res) => {
+      res.setHeader('Referrer-Policy', 'no-referrer')
+      res.setHeader('X-Content-Type-Options', 'nosniff')
+      res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()')
+      res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
+      res.setHeader('Content-Security-Policy', csp)
+      try {
+        const host = req.headers.host
+        const base = [origin, config.tunnel].find((item) => item && new URL(item).host === host)
+        if (
+          !base ||
+          req.headersDistinct.host?.length !== 1 ||
+          !req.url.startsWith('/') ||
+          /^\/[\/\\]/.test(req.url)
+        ) {
+          fail(400, '无效的请求地址。')
+        }
+        const url = URL.parse(req.url, base)
+        if (!url || url.origin !== base) fail(400, '无效的来源。')
+        if (url.protocol === 'https:') {
+          if (req.headers['x-forwarded-proto'] !== 'https') fail(400, '请使用 HTTPS 入口。')
+          if (!isIP(url.hostname)) res.setHeader('Strict-Transport-Security', 'max-age=15552000')
+        }
+        if (!['GET', 'HEAD', 'POST'].includes(req.method)) fail(405, '不支持的请求方法。')
+        const path = url.pathname
+        if (path !== '/healthz') checkClock(db)
+        if (path === '/healthz' || path === '/readyz') {
+          const last = db.prepare("SELECT value FROM maintenance WHERE key='tick'").get()
+          const healthy = !closing && (path === '/healthz' || !auto || last?.value > Date.now() - 150000)
+          return json(res, healthy ? 200 : 503, { ok: healthy })
+        }
+        if (path.startsWith('/api/')) {
+          const forwarded = req.headers['x-forwarded-for']
+          const client =
+            url.protocol === 'https:' && isIP(forwarded ?? '') ? forwarded : req.socket.remoteAddress
+          const data = await api(req, res, url, client)
+          return json(res, 200, data)
+        }
+        if (req.method === 'POST') fail(405, '不支持的请求方法。')
+        const asset = assets.get(path)
+        if (!asset) fail(404, '页面不存在。')
+        if (asset.lab) res.setHeader('Content-Security-Policy', labCsp)
+        res.setHeader('X-Frame-Options', asset.lab ? 'SAMEORIGIN' : 'DENY')
+        res.setHeader('Content-Type', asset.type)
+        res.setHeader('Cache-Control', 'no-cache')
+        res.setHeader('ETag', asset.tag)
+        if (req.headers['if-none-match'] === asset.tag) res.writeHead(304).end()
+        else res.end(asset.body)
+      } catch (err) {
+        const status = Number.isInteger(err.status) && err.status >= 400 && err.status <= 599 ? err.status : 500
+        if (status === 500) console.error('request_failed', err.code || err.name)
+        if (res.headersSent || res.destroyed) return
+        if (status === 429) res.setHeader('Retry-After', '60')
+        if (status === 413) res.setHeader('Connection', 'close')
+        json(res, status, { error: status === 500 ? '操作未完成，请稍后重试。' : err.message })
+      }
+    }
+  )
+  server.maxConnections = 256
+  server.maxRequestsPerSocket = 300
+  server.setTimeout(30000)
+  try {
+    await new Promise((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(config.port, '127.0.0.1', resolve)
+    })
+    origin = config.origin || 'http://127.0.0.1:' + server.address().port
+    config.origin = origin
+    if (auto) checks.start()
+  } catch (error) {
+    await relay?.close()
+    db.close()
+    throw error
+  }
+  async function stop() {
+    if (closing) return
+    closing = true
+    await Promise.all([new Promise((resolve) => server.close(resolve)), checks.stop(), relay?.close()])
+    db.close()
+  }
+  return { origin, port: server.address().port, stop, checks }
+}
+
+if (import.meta.main) {
+  process.umask(0o077)
+  const config = configFromEnv(process.env, process.argv.includes('--local'))
+  const app = await start({ config })
+  console.log('Webshow · ' + app.origin + ' · 外站访问' + (config.enabled ? '已启用' : '已关闭'))
+  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => void app.stop())
+}

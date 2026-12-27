@@ -4,3 +4,13 @@ playwright-report/
 test-results/
 与*的对话.png
 /Webshow-产品评估与执行计划.md
+/.webshow-live/
+/.release/
+/.verification/
+/.env
+/.env.*
+*.sqlite*
+*.pem
+*.key
+*.pfx
+*.session

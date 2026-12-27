@@ -11,6 +11,11 @@ import { sqliteSubmissions } from './submission-store.mjs'
 import { samplingPage } from './sampling.mjs'
 import { inspectionDecision, inspectWithRetry } from './inspection.mjs'
 import { buildHTML } from './scripts/export-html.mjs'
+import { checks } from './scripts/lab-assertions.mjs'
+
+if (process.env.NODE_ENV === 'production') {
+  throw new Error('这是本地演示。正式服务请使用 npm run live。')
+}
 
 const host = '127.0.0.1'
 const appPort = Number(process.env.WEBSHOW_PORT ?? 4173)
@@ -48,32 +53,6 @@ function transaction(action) {
     db.exec('ROLLBACK')
     throw error
   }
-}
-
-const checks = {
-  orbit: async (page) => {
-    await page.getByLabel('公转速度').focus({ timeout: 2000 })
-    await page.keyboard.press('End')
-    await page.getByText('2.0×', { exact: true }).waitFor({ timeout: 2000 })
-  },
-  notes: async (page) => {
-    await page.getByRole('button', { name: '采样' }).click({ timeout: 2000 })
-    await page.getByText('采样定理', { exact: true }).waitFor({ timeout: 2000 })
-  },
-  palette: async (page) => {
-    await page.getByLabel('HEX 色值').fill('#34D399', { timeout: 2000 })
-    await page.getByRole('button', { name: '转换' }).click({ timeout: 2000 })
-    await page.getByText('rgb(52, 211, 153)', { exact: true }).waitFor({ timeout: 2000 })
-  },
-  lights: async (page) => {
-    await page.getByRole('button', { name: '第 1 扇窗' }).click({ timeout: 2000 })
-    await page.getByText('已点亮 1 扇窗', { exact: true }).waitFor({ timeout: 2000 })
-  },
-  aspect: async (page) => {
-    await page.getByLabel('宽度（像素）').fill('1200', { timeout: 2000 })
-    await page.getByRole('button', { name: '4:3', exact: true }).click({ timeout: 2000 })
-    await page.getByText('1200 × 900 px', { exact: true }).waitFor({ timeout: 2000 })
-  },
 }
 
 let browser

@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd /opt/webshow/current
+if [ "$(id -u)" -eq 0 ]; then
+  exec runuser -u webshow -- env WEBSHOW_LIVE_DIR=/var/lib/webshow ./bin/node live/admin.mjs "$@"
+fi
+export WEBSHOW_LIVE_DIR=/var/lib/webshow
+exec ./bin/node live/admin.mjs "$@"

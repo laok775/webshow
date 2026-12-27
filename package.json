@@ -1,11 +1,18 @@
 {
-  "name": "webshow-local",
-  "version": "0.1.0",
+  "name": "webshow",
+  "version": "1.0.0-rc.1",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
     "start": "node server.mjs",
+    "live": "node live/server.mjs",
+    "live:local": "node live/server.mjs --local",
+    "admin": "node live/admin.mjs",
+    "release": "node scripts/package-live.mjs",
+    "bundle": "node scripts/package-linux.mjs",
+    "smoke": "node scripts/smoke-live.mjs",
+    "test:live": "node --test test/live*.test.mjs",
     "build": "node scripts/export-html.mjs",
     "export:html": "node scripts/export-html.mjs",
     "test": "node --test test/*.test.mjs"

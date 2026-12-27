@@ -1,0 +1,281 @@
+import { randomUUID } from 'node:crypto'
+import { submissionChoices } from '../public/choices.js'
+import { DAY, fail, logEvent, notify } from './db.mjs'
+import { digest, input, reviewer, token } from './auth.mjs'
+import { externalURL } from './probe.mjs'
+import { REVIEW_LIFE } from './checks.mjs'
+
+function choice(value, choices) {
+  if (!choices.includes(value)) fail(400, '请选择有效的投稿选项。')
+  return value
+}
+function details(body) {
+  if (body.consent !== true) fail(400, '请确认这些投稿资料可公开分享。')
+  return JSON.stringify({
+    name: input(body.name, '作品名称', 60),
+    author: input(body.author, '署名', 40),
+    type: choice(body.type, submissionChoices.type),
+    device: choice(body.device, submissionChoices.device),
+    login: choice(body.login, submissionChoices.login),
+    task: input(body.task, '核心操作', 160),
+    description: input(body.description, '推荐理由', 240),
+    expected: input(body.expected, '预期结果', 160),
+  })
+}
+
+function record(db, id, actor, action, note = '', release = null) {
+  const work = db.prepare('SELECT owner,rev,data FROM works WHERE id=?').get(id)
+  db.prepare('INSERT INTO history(at,work,action,note,rev,release) VALUES(?,?,?,?,?,?)').run(
+    Date.now(),
+    id,
+    action,
+    note,
+    work.rev,
+    release
+  )
+  logEvent(db, actor, action, id)
+  if (actor !== work.owner)
+    notify(db, work.owner, '《' + JSON.parse(work.data).name + '》' + action + '。' + note, id)
+  return { id, revision: work.rev }
+}
+
+export function submit(db, user, body, origin) {
+  const url = externalURL(input(body.url, '公开页面地址', 2048))
+  if (!url || url.hostname === new URL(origin).hostname)
+    fail(400, '请使用公开的外站 HTTPS 链接，去掉临时授权参数。')
+  if (db.prepare('SELECT id FROM works WHERE url=?').get(url.href)) {
+    fail(409, '此页面已有记录。已收录作品可在作品页申请认领，其他情况请联系运营者。')
+  }
+  const count = db
+    .prepare("SELECT count(*) AS n FROM works WHERE owner=? AND status='pending'")
+    .get(user.id)
+  if (count.n >= 10) fail(429, '已有 10 条投稿待审核，请等审核结束后再提交。')
+  const id = randomUUID()
+  db.prepare(`INSERT INTO works(id,url,owner,kind,data,status,updated) VALUES(?,?,?,?,?,'pending',?)`).run(
+    id,
+    url.href,
+    user.id,
+    choice(body.role, ['reader', 'author']),
+    details(body),
+    Date.now()
+  )
+  return record(db, id, user.id, '提交审核')
+}
+
+export function publicWork(db, id) {
+  return (
+    db
+      .prepare(
+        `SELECT * FROM works WHERE id=? AND status='active' AND
+    (kind='lab' OR reviewed>?)`
+      )
+      .get(id, Date.now() - REVIEW_LIFE) || fail(404, '作品暂不可用。')
+  )
+}
+
+export function feed(db, origin) {
+  return db
+    .prepare(
+      `SELECT id,url,data,kind,rev,reviewed,verified_until,
+    (SELECT count(*) FROM reactions WHERE work=w.id AND kind='like') AS likes,
+    (SELECT count(*) FROM comments WHERE work=w.id AND status='active') AS replies
+    FROM works w WHERE status='active' AND (kind='lab' OR reviewed>?)
+    ORDER BY (kind='lab'),reviewed DESC,rowid`
+    )
+    .all(Date.now() - REVIEW_LIFE)
+    .map((row) => ({
+      id: row.id,
+      ...JSON.parse(row.data),
+      external: row.kind !== 'lab',
+      url: new URL(row.url, origin).href,
+      version: row.rev,
+      reviewed: row.reviewed,
+      verified: row.verified_until > Date.now(),
+      likes: row.likes,
+      replies: row.replies,
+    }))
+}
+
+function privateWork(db, row) {
+  const history = db
+    .prepare(
+      `SELECT at,rev,action,note,release FROM history
+    WHERE work=? ORDER BY id DESC LIMIT 12`
+    )
+    .all(row.id)
+  return {
+    id: row.id,
+    url: row.url,
+    ...JSON.parse(row.data),
+    role: row.kind,
+    status: row.status,
+    revision: row.rev,
+    updated: row.updated,
+    verifiedUntil: row.verified_until,
+    reason: row.reason,
+    result: row.result,
+    checked: row.checked,
+    reviewed: row.reviewed,
+    history,
+  }
+}
+
+function visitSummary(db, id, today) {
+  const daily = Array(30).fill(0)
+  for (const { day, opens } of db
+    .prepare('SELECT day,opens FROM visits WHERE work=? AND day BETWEEN ? AND ?')
+    .all(id, today - 29, today))
+    daily[today - day] = opens
+  return { today, daily, opens: daily.reduce((n, v) => n + v, 0) }
+}
+
+export function studio(db, user) {
+  const today = Math.floor(Date.now() / DAY)
+  return db
+    .prepare('SELECT * FROM works WHERE owner=? ORDER BY updated DESC')
+    .all(user.id)
+    .map((row) => ({
+      ...privateWork(db, row),
+      hookUntil: row.hook_until,
+      ...visitSummary(db, row.id, today),
+      saves: db.prepare("SELECT count(*) n FROM reactions WHERE work=? AND kind='save'").get(row.id).n,
+    }))
+}
+
+export function reviewQueue(db, user) {
+  reviewer(user)
+  return db
+    .prepare(
+      `SELECT w.*,u.name AS by_name FROM works w LEFT JOIN users u ON u.id=w.owner
+    WHERE w.kind!='lab' AND w.status IN ('pending','active','paused') ORDER BY w.updated`
+    )
+    .all()
+    .map((row) => ({
+      ...privateWork(db, row),
+      self: user.id === row.owner,
+      submitter: row.by_name,
+      assertion: row.assertion,
+      changed: Boolean(row.changed),
+      failures: row.failures,
+      nextCheck: row.next_check,
+    }))
+}
+
+function checkView(work, body) {
+  if (work.rev !== body.revision || work.updated !== body.updated || work.status !== body.status) {
+    fail(409, '记录已变化，请刷新后再处理。')
+  }
+}
+
+export function reviewWork(db, id, user, body) {
+  reviewer(user)
+  const work = db.prepare("SELECT * FROM works WHERE id=? AND kind!='lab'").get(id)
+  if (!work || !['pending', 'active', 'paused'].includes(work.status)) fail(409, '当前状态无法审核。')
+  if (work.owner === user.id) fail(403, '请让另一名审核员处理自己的作品。')
+  checkView(work, body)
+  if (work.checked !== body.checked) fail(409, '巡检结果已变化，请重新查看。')
+  const now = Math.max(Date.now(), work.updated + 1)
+  if (body.decision === 'assertion') {
+    if (work.status !== 'paused' || !work.failures || !work.assertion) fail(409, '当前无需修正检查条件。')
+    const assertion = body.assertion ? input(body.assertion, '页面核对文字', 100) : ''
+    if (assertion === work.assertion) fail(400, '请修改原有条件。')
+    const note = input(body.note, '修改依据', 240)
+    db.prepare('UPDATE works SET assertion=?,updated=?,next_check=?,digest=NULL WHERE id=?').run(
+      assertion,
+      now,
+      now,
+      id
+    )
+    return record(db, id, user.id, '修正检查条件，等待复检', note)
+  }
+  if (body.decision === 'changes') {
+    const note = input(body.note, '原因', 240)
+    const status = work.owner ? 'changes' : 'paused'
+    db.prepare('UPDATE works SET status=?,reason=?,updated=?,hook=NULL,hook_until=NULL WHERE id=?').run(
+      status,
+      note,
+      now,
+      id
+    )
+    return record(db, id, user.id, work.owner ? '退回修改' : '暂停推荐', note)
+  }
+  if (body.decision !== 'approve' || body.content !== true || body.functional !== true) {
+    fail(400, '请完成内容授权及核心操作两项核对。')
+  }
+  if (work.owner && !db.prepare("SELECT id FROM users WHERE id=? AND state='active'").get(work.owner)) {
+    fail(409, '投稿账号已停用，不能收录。')
+  }
+  if (work.status === 'paused' && work.failures) fail(409, '请等待外站复检通过后再恢复。')
+  const note = input(body.note, '审核依据', 240)
+  const assertion = body.assertion ? input(body.assertion, '页面核对文字', 100) : ''
+  db.prepare('DELETE FROM claims WHERE work=? AND proved IS NOT NULL').run(id)
+  db.prepare(
+    `UPDATE works SET status='active',reason='',reviewed=?,updated=?,next_check=?,changed=0,
+      failures=0,assertion=?,digest=NULL,checked=NULL,result=NULL WHERE id=?`
+  ).run(now, now, now, assertion, id)
+  return record(db, id, user.id, work.reviewed ? '复审通过' : '审核通过', note)
+}
+
+function release(db, work, body, actor, hook) {
+  const tag = input(body.release, '发布版本', 48)
+  const prior = db.prepare('SELECT rev FROM history WHERE work=? AND release=?').get(work.id, tag)
+  if (prior) return { id: work.id, revision: prior.rev, duplicate: true }
+  if (!hook) checkView(work, body)
+  if (!['active', 'paused', 'changes'].includes(work.status)) fail(409, '请先完成当前版本的复审。')
+  const note = input(body.note, '改动说明', 240)
+  db.prepare("UPDATE works SET status='pending',reason='',rev=rev+1,updated=? WHERE id=?").run(
+    Date.now(),
+    work.id
+  )
+  return record(db, work.id, actor, hook ? '自动发布通知' : '更新送审', note, tag)
+}
+
+export function releaseHook(db, id, secret, body) {
+  const work = db
+    .prepare(
+      `SELECT w.* FROM works w JOIN users u ON u.id=w.owner WHERE w.id=? AND
+    w.hook=? AND w.hook_until>? AND w.verified_until>? AND u.state='active'`
+    )
+    .get(id, digest(secret), Date.now(), Date.now())
+  if (!work) fail(401, '发布凭据无效或已过期。')
+  return release(db, work, body, work.owner, true)
+}
+
+export function editWork(db, id, user, action, body) {
+  const work = db.prepare('SELECT * FROM works WHERE id=? AND owner=?').get(id, user.id)
+  if (!work) fail(404, '没有可维护的投稿。')
+  if (action === 'release' || action === 'hook') {
+    if (work.verified_until <= Date.now()) fail(403, '请先完成目录认领。')
+    if (action === 'release') return release(db, work, body, user.id, false)
+    checkView(work, body)
+    if (typeof body.enable !== 'boolean') fail(400, '请选择凭据操作。')
+    if (body.enable && !['active', 'paused'].includes(work.status)) fail(409, '请先完成审核。')
+    const key = body.enable === true ? token() : null
+    db.prepare('UPDATE works SET hook=?,hook_until=?,updated=? WHERE id=?').run(
+      key && digest(key),
+      key && work.verified_until,
+      Math.max(Date.now(), work.updated + 1),
+      id
+    )
+    logEvent(db, user.id, key ? '签发发布凭据' : '停用发布凭据', work.id)
+    return { key }
+  }
+  checkView(work, body)
+  if (action === 'withdraw' && work.status !== 'withdrawn') {
+    db.prepare(
+      `UPDATE works SET status='withdrawn',reason='',hook=NULL,hook_until=NULL,verified_until=NULL,
+      updated=? WHERE id=?`
+    ).run(Date.now(), id)
+    db.prepare('DELETE FROM claims WHERE work=?').run(id)
+    return record(db, id, user.id, '撤回投稿')
+  }
+  if (action === 'edit' && work.status !== 'pending') {
+    db.prepare("UPDATE works SET data=?,rev=rev+1,status='pending',reason='',updated=? WHERE id=?").run(
+      details(body),
+      Date.now(),
+      id
+    )
+    return record(db, id, user.id, '修订后送审')
+  }
+  fail(409, '当前状态不允许此操作。')
+}

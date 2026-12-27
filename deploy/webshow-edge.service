@@ -1,0 +1,34 @@
+[Unit]
+Description=Webshow TLS reverse proxy
+After=network-online.target webshow.service
+Wants=network-online.target webshow.service
+
+[Service]
+User=webshow-edge
+Group=webshow-edge
+WorkingDirectory=/var/lib/webshow-edge
+Environment=HOME=/var/lib/webshow-edge
+Environment=GOMEMLIMIT=160MiB
+Environment=XDG_DATA_HOME=/var/lib/webshow-edge/data
+Environment=XDG_CONFIG_HOME=/var/lib/webshow-edge/config
+ExecStart=/opt/webshow/current/bin/caddy run --config /etc/webshow/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/webshow-edge
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+TasksMax=80
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

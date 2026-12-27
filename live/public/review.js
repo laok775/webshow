@@ -1,0 +1,331 @@
+import {
+  state,
+  button,
+  el,
+  field,
+  form,
+  hint,
+  row,
+  group,
+  link,
+  modal,
+  close,
+  copyBox,
+  text,
+  toast,
+  roleName,
+  request,
+  time,
+  actionPath,
+  viewOf,
+} from './ui.js'
+import { heading, entry, historyList } from './studio.js'
+
+let tab = '待审核'
+function confirmAction(title, scope, label, act) {
+  modal(title, text(scope), button(label, act, 'primary'))
+}
+
+export function renderReview(data, refresh) {
+  async function post(path, body) {
+    await request(path, body)
+    close()
+    toast('处理结果已保存。')
+    await refresh()
+  }
+  function review(item, approve) {
+    const fields = [
+      link(item.url, item.url),
+      hint(item.author + ' · ' + item.device + ' · ' + item.login),
+      text('操作　' + item.task),
+      text('预期　' + item.expected),
+    ]
+    if (approve)
+      fields.push(
+        field('已核对内容、署名与授权', 'content', { type: 'checkbox' }),
+        field('已实测核心操作，结果符合预期', 'functional', { type: 'checkbox' }),
+        field('巡检匹配文字（选填）', 'assertion', {
+          max: 100,
+          required: false,
+          value: item.assertion,
+          placeholder: '仅填写原始 HTML 正文中的稳定文字',
+        })
+      )
+    fields.push(field(approve ? '审核依据（投稿人可见）' : '退回或暂停原因', 'note', { type: 'textarea' }))
+    modal(
+      (approve ? '审核通过' : '退回处理') + ' · 第 ' + item.revision + ' 版',
+      text(item.name),
+      text(item.description),
+      form(fields, approve ? '通过并收录' : '确认停止推荐', (body) =>
+        post(actionPath(item, 'review'), {
+          ...viewOf(item),
+          ...body,
+          decision: approve ? 'approve' : 'changes',
+        })
+      )
+    )
+  }
+
+  function reviewCard(item) {
+    const card = entry(item)
+    const actions = row()
+    card.append(
+      hint('投稿账号　' + (item.submitter || '编辑收录') + ' · 人工核验　' + time(item.reviewed)),
+      text('核心操作　' + item.task + '　' + item.expected)
+    )
+    if (item.checked)
+      card.append(
+        hint(
+          '页面巡检　' +
+            time(item.checked) +
+            ' · ' +
+            item.result +
+            (item.failures ? ' · 连续失败 ' + item.failures + ' 次' : '')
+        )
+      )
+    if (item.assertion) card.append(hint('页面匹配文字　' + item.assertion))
+    if (item.changed) card.append(el('p', 'error', '页面文字有变化，建议重新核对。'))
+    if (item.self) actions.append(hint('本人投稿，需其他审核员复核。'))
+    else {
+      if (item.status === 'paused' && item.failures && item.assertion) {
+        actions.append(
+          button('修正检查条件', () =>
+            modal(
+              '修正检查条件',
+              text(item.name),
+              hint('输入页面中新的稳定文字，留空只检查可达性。作品会继续暂停，待复检通过后再人工恢复。'),
+              form(
+                [
+                  field('页面核对文字', 'assertion', { max: 100, required: false, value: item.assertion }),
+                  field('修改依据', 'note', { type: 'textarea' }),
+                ],
+                '保存并等待复检',
+                (body) =>
+                  post(actionPath(item, 'review'), { ...viewOf(item), ...body, decision: 'assertion' })
+              )
+            )
+          )
+        )
+      }
+      if (!(item.status === 'paused' && item.failures))
+        actions.append(
+          button(
+            item.status === 'pending' ? '审核投稿' : item.status === 'paused' ? '复审恢复' : '重新核对',
+            () => review(item, true),
+            'primary'
+          )
+        )
+      if (item.status !== 'paused' || item.submitter)
+        actions.append(button(item.submitter ? '退回修改' : '暂停推荐', () => review(item, false)))
+    }
+    if (item.status !== 'pending' && state.checks)
+      actions.append(
+        button('手动巡检', async () => {
+          const result = await request(actionPath(item, 'check'), {})
+          toast(result.reason)
+          await refresh()
+        })
+      )
+    card.append(actions, historyList(item))
+    return card
+  }
+
+  function comment(c) {
+    const card = el(
+      'article',
+      'panel',
+      el('h3', '', c.title),
+      hint(c.name + ' · ' + time(c.at)),
+      c.reply ? hint('回复　' + c.reply) : null,
+      text(c.body)
+    )
+    if (c.self) card.append(hint('本人评论，需其他审核员复核。'))
+    else
+      card.append(
+        row(
+          button(
+            '通过留言',
+            () =>
+              confirmAction('发布留言', c.body, '确认发布', () =>
+                post('/api/review/comment', { id: c.id, approve: true })
+              ),
+            'primary'
+          ),
+          button('不予展示', () =>
+            modal(
+              '不予展示',
+              form([field('处理理由', 'note', { type: 'textarea' })], '确认处理', (body) =>
+                post('/api/review/comment', { id: c.id, ...body, approve: false })
+              )
+            )
+          )
+        )
+      )
+    return card
+  }
+
+  function report(r) {
+    const fields = [field('处理结果（反馈人可见）', 'note', { type: 'textarea' })]
+    if (r.status === 'active' && !r.self)
+      fields.unshift(field('同时隐藏该评论', 'hide', { type: 'checkbox', required: false }))
+    return el(
+      'article',
+      'panel',
+      el('h3', '', r.title),
+      hint(time(r.at)),
+      link(r.url, r.url),
+      r.comment
+        ? text('被举报的评论　' + (r.body || '已删除'))
+        : hint('如需停止分发，请在作品列表退回或暂停。'),
+      text('反馈　' + r.note),
+      r.self
+        ? hint('涉及本人，需其他审核员处理。')
+        : button('处理反馈', () =>
+            modal(
+              '处理反馈',
+              text(r.note),
+              form(fields, '确认处理', (body) => post('/api/review/report', { ...body, id: r.id }))
+            )
+          )
+    )
+  }
+
+  function claim(c) {
+    const action = (approve) =>
+      post('/api/review/claim', { work: c.work, user: c.user, approve, proved: c.proved })
+    return el(
+      'article',
+      'panel',
+      el('h3', '', c.title),
+      link(c.url, c.url),
+      text(c.name + ' 已完成目录验证。请复核署名与授权，确认是否交由该账号维护。'),
+      hint('有效至 ' + time(c.expires)),
+      c.user === state.user.id
+        ? hint('本人申请不能自审。')
+        : row(
+            button(
+              '确认维护权',
+              () => confirmAction('移交维护权', c.title + ' → ' + c.name, '确认移交', () => action(true)),
+              'primary'
+            ),
+            button('拒绝申请', () => confirmAction('拒绝申请', c.name, '确认拒绝', () => action(false)))
+          )
+    )
+  }
+
+  const tabs = {
+    待审核: [data.works.filter((w) => w.status === 'pending'), reviewCard],
+    待复核: [
+      data.works.filter(
+        (w) => w.status === 'paused' || (w.status === 'active' && (w.changed || w.failures))
+      ),
+      reviewCard,
+    ],
+    已收录: [data.works.filter((w) => w.status === 'active'), reviewCard],
+    留言: [data.comments, comment],
+    反馈: [data.reports, report],
+    认领: [data.claims, claim],
+    记录: [
+      data.events,
+      (e) =>
+        el(
+          'div',
+          'notice',
+          text(e.action + ' · ' + (e.title || e.target)),
+          hint((e.name || '系统') + ' · ' + time(e.at) + (e.detail ? ' · ' + e.detail : ''))
+        ),
+    ],
+  }
+  const filters = row()
+  const list = group()
+  function choose(name) {
+    tab = name
+    const [items, build] = tabs[name]
+    for (const btn of filters.children) btn.ariaPressed = String(btn.dataset.tab === name)
+    list.replaceChildren(...(items.length ? items.map(build) : [hint('当前没有相关记录。')]))
+  }
+  for (const [name, [items]] of Object.entries(tabs)) {
+    const node = button(name + ' ' + items.length, () => choose(name), 'chip')
+    node.dataset.tab = name
+    filters.append(node)
+  }
+  choose(tab)
+  const status = state.checks
+    ? '自动检查可达性和约定文字，交互任务需人工核验。'
+    : '当前未启用外站访问，页面可达性需人工核验。'
+  return [
+    heading('审核台', status, button('刷新记录', refresh)),
+    hint('最近调度时间　' + time(data.maintenance.tick) + '　　上次备份　' + time(data.maintenance.backup)),
+    filters,
+    list,
+  ]
+}
+
+export function renderAdmin(data, refresh) {
+  const invite = button(
+    '创建邀请码',
+    async () => {
+      const { code, id, expires } = await request('/api/manage/invite', {})
+      modal(
+        '一次性邀请码',
+        copyBox(code),
+        hint('编号 ' + id + ' · 有效至 ' + time(expires) + '。只能注册普通会员，完整邀请码仅显示一次。')
+      )
+      await refresh()
+    },
+    'primary'
+  )
+  const invites = el('section', 'panel', el('h2', '', '可用邀请 · ' + data.invites.length))
+  for (const item of data.invites)
+    invites.append(
+      row(
+        hint(item.id + ' · 至 ' + time(item.expires)),
+        button(
+          '撤销',
+          () =>
+            confirmAction('撤销邀请', item.id, '确认撤销', async () => {
+              await request('/api/manage/revoke', { id: item.id })
+              close()
+              await refresh()
+            }),
+          'link'
+        )
+      )
+    )
+  const list = el('section', 'panel', el('h2', '', '站内账号 · ' + data.users.length))
+  for (const user of data.users) {
+    const actions = row(
+      el('strong', '', user.name),
+      hint(roleName[user.role] + (user.state === 'active' ? '' : ' · 已停用'))
+    )
+    function access(label, action) {
+      actions.append(
+        button(
+          label,
+          () =>
+            confirmAction(
+              label,
+              user.name + ' 将退出所有设备，未使用邀请及发布凭据一并失效。',
+              '确认',
+              async () => {
+                await request('/api/manage/access', { name: user.name, action })
+                close()
+                await refresh()
+              }
+            ),
+          'link'
+        )
+      )
+    }
+    if (user.role !== 'admin') {
+      if (user.state === 'active') {
+        if (user.role === 'reviewer') access('撤销审核权限', 'member')
+        else access('授予审核权限', 'reviewer')
+        access('停用账号', 'disable')
+        access('退出所有设备', 'signout')
+      } else access('恢复账号', 'enable')
+    }
+    list.append(el('div', 'notice', actions))
+  }
+  return [heading('成员管理', '邀请码仅用于注册。审核权限需逐人授予。', invite), invites, list]
+}
