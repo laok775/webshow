@@ -1,10 +1,16 @@
 # Webshow · Take a walk through the independent web
 
-[Explore the first collection](https://sherlock-miller.github.io/webshow/) · [Suggest a site](https://github.com/sherlock-miller/webshow/issues/1) · [Help curate the next issue](https://github.com/sherlock-miller/webshow/issues/5) · [Contribute code](https://github.com/sherlock-miller/webshow/issues/4)
+[Browse the directory](https://sherlock-miller.github.io/webshow/library/) · [Explore the first collection](https://sherlock-miller.github.io/webshow/) · [Suggest a site](https://github.com/sherlock-miller/webshow/issues/1) · [Help curate the next issue](https://github.com/sherlock-miller/webshow/issues/5) · [Contribute code](https://github.com/sherlock-miller/webshow/issues/4)
 
 How far would you have to scroll to reach Earth if the Moon were a single pixel? [Start at the Sun](https://sherlock-miller.github.io/webshow/#work-moon). Each card offers a small thing to try, credits the creator and leads directly to the original site. The collection is in Chinese. Look for **打开原站 ↗** to visit a site or **下一个 →** to move on.
 
 As AI makes it easier to turn a single idea into a working page, who will find it a month after launch? We want to help readers discover things they would never have thought to search for. If they bookmark the creator’s URL and go back directly, that counts as a win.
+
+## What would you let a visitor try first?
+
+We want browsing the web to feel as effortless as swiping through short videos, with one extra freedom. You get to decide what happens next. Imagine spotting a 3D reconstruction of a bookshop and dragging the view to peek behind a shelf.
+
+Today, visitors open the original site to interact. A public link and one thing to try are enough to suggest your work. We're exploring an optional, lightweight page that creators could offer for a single interaction right in the feed. There's no release date. [Share a sketch, a prototype of your own work, or a maintenance concern in #6](https://github.com/sherlock-miller/webshow/issues/6).
 
 ## Help us make the next collection
 

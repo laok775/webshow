@@ -4,6 +4,10 @@
 
 直接在 [#5](https://github.com/sherlock-miller/webshow/issues/5) 推荐或复查一个可以动手的网页，注明「我做了什么、看到了什么、使用什么设备」。欢迎认领一期选题、做复查搭档或提交原创题图。维护人核对反馈后，在议题里记录处理结果和还缺的证据。若愿意持续参与，可以把一次完整的核验记录交给下一位编辑，约定下次复查的日期。没有写代码的要求。
 
+## 一起设计可直接玩的迷你网页
+
+如果你的作品只能让人先试一个动作，你会选什么？欢迎在 [#6](https://github.com/sherlock-miller/webshow/issues/6) 留下网址、动作和画面会发生的变化。也可以分享手势草图、自己的独立原型或手机实测结果。这是[长期提案](docs/product-roadmap.md)，目前只征集方案，公开版保持原站直达。普通自荐只需在 [#1](https://github.com/sherlock-miller/webshow/issues/1) 介绍原站，随时欢迎。
+
 ## 公开选刊开发
 
 直接打开 [showcase/index.html](showcase/index.html) 即可预览静态选刊。条目在 [picks.js](showcase/picks.js)，题图在 [prints.js](showcase/prints.js)，交互在 [app.js](showcase/app.js)。请保留稳定的作品 ID，新增或复审一条时同步更新[核验表](docs/field-notes.md)，记录实际完成的操作。仅接受公开 HTTPS 原站和自制、获准使用的材料。避免加入追踪、嵌入或自动请求原站的代码。
