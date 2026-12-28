@@ -1,0 +1,146 @@
+# 域名 主题 一句话入口。仍须通过自动检查，不能用文案覆盖失效。
+nandgame.com 硬件工程 从一个与非门开始搭电路，看看要过几关才能拼出加法器。
+optical.toys 互动游戏 挑一幅错觉图，盯住中央，再把视线移到边缘。
+sandspiel.club 互动游戏 在沙地上倒一小片水，再放进一团火。
+nipponcolors.com 设计创作 选一个日本传统色名，让整块背景换色。
+windowsofnewyork.com 设计创作 沿着一扇扇窗看纽约，留意窗框、空调和花盆。
+zoom.earth 地图旅行 在卫星云图上找一座熟悉的城市，沿时间轴看云层移动。
+nullschool.net 地图旅行 转动地球，沿着海面上的风场找一处旋涡。
+autopiano.cn 音乐影像 用电脑键盘弹几个音，再换件乐器听音色。
+maze.toys 互动游戏 从平面迷宫开始，再试着从第一人称视角找出口。
+scaleofuniverse.com 科学教育 从人类的尺度向外缩放，看看地球何时变成一个点。
+ptable.com 科学教育 点选元素，比较同一列里的原子结构和性质。
+dustinbrett.com 互动游戏 浏览器里的一台虚拟电脑。试着在桌面上打开两个窗口。
+http.cat 编程技术 给 HTTP 状态码配猫图，先找找 404 和 418。
+imaginary.github.io 科学教育 拖动发声器官的剖面图，观察舌头和口腔的形状。
+concord.org 科学教育 画一条穿过震区的截线，查看不同深度的地震分布。
+seaside-station.com 地图旅行 找一座站台边就看得见海的日本车站。
+zoomquilt.org 设计创作 跟着画面向深处走，看一幅画如何接进下一幅画。
+singlediv.com 设计创作 一张插画只有一个 div，试着辨认哪些部分是阴影。
+patatap.com 音乐影像 按几下不同的字母键，观察图形与节拍的对应关系。
+lightpollutionmap.info 地图旅行 对比城中心和郊外的夜空亮度。
+sokyokuban.com 互动游戏 在双曲空间里推箱子，走一圈看看回到了哪里。
+compumuseum.com 硬件工程 翻看不同年代的电脑和游戏机，部分模拟服务可能受限。
+victor42.work 科学教育 跟着对角线构造一个新数，想想为什么它没在清单里。
+typatone.com 音乐影像 键入自己的名字，听听每个字母留下的音符。
+monkeytype.com 实用工具 选一个短时打字练习，比较速度与准确率。
+bruno-simon.com 个人主页 开一辆小车，在立体场景里逛设计师的作品集。
+sliding.toys 互动游戏 挪动拼图，把打乱的图案重新排好。
+everydaylab.co 互动游戏 走进 Little Neighbors 的小小街区。
+humanbenchmark.com 互动游戏 试试颜色变化时点击，再挑战记住一串亮起的方格。
+figure.game 互动游戏 看清当天的步数限制，把盘面上的图形消掉。
+chronas.org 地图旅行 选两个相隔几百年的时间点，对比历史地图的变化。
+thezen.zone 互动游戏 挑一种简单的重复动作，放松一会儿。
+typeracer.com 互动游戏 用打字推动赛车前进，看看错字会耽搁多久。
+chvin.github.io 互动游戏 用方向键旋转和移动落下的方块。
+semantle.com 互动游戏 先猜两个意思相近的英文单词，比较它们与谜底的距离。
+2048game.com 互动游戏 滑动方格合并数字，试着把最大的一格留在角落里。
+0hn0.com 互动游戏 根据圆点上的数字，推断横竖方向能看见几个蓝点。
+doodleroad.com 互动游戏 画一段路，试着让小车越过障碍抵达终点。
+feishuriji.cn 互动游戏 请一只小仓鼠陪自己完成一段专注时间。
+satellitemap.space 地图旅行 在地球周围密集的轨道中找一颗卫星。
+watched.earth 地图旅行 挑一片区域，看哪些卫星曾经过上空。
+nextrocket.space 科学教育 翻看火箭发射日程，比较不同的发射场。
+centennialbulb.org 人文阅读 看一只长明灯泡的照片，翻翻它的历史记录。
+mobilephonemuseum.com 硬件工程 按年代寻找一部老手机，看看实体键盘曾有多少种布局。
+cursoreffects.com 设计创作 移动鼠标，试几种早期网页的光标拖尾效果。
+conservethesound.de 音乐影像 从一件旧物入手，听听它工作时的机械声。
+asciiart.eu 设计创作 看看符号、空格和换行怎样拼成一只动物。
+dateclock.net 实用工具 把日期和时间看成套在一起的几层表盘。
+bongo.cat 音乐影像 用键盘敲一段节奏，看猫爪跟着动作。
+layoutit.com 设计创作 用 CSS 拼出地形，看看高度怎样影响地貌。
+gapminder.org 人文阅读 从一件日用品出发，比较世界各地家庭的生活环境。
+leon-made-this.work 科学教育 在史前动物展厅里找一只熟悉的恐龙。
+pixelarthive.com 设计创作 从一张非私人图片开始，试着减少颜色和像素数量。
+leoku.dev 地图旅行 选一道风景，透过飞机舷窗看一会儿。
+bellwoods.xyz 互动游戏 让风筝掠过山谷，留意轨迹和声音的变化。
+ncase.me 互动游戏 看看门的两边藏着怎样的小机关。
+thisissand.com 设计创作 选一种颜色往下撒沙，给山坡叠上第二层颜色。
+goldfishies.com 互动游戏 把指针移到水面上，看看鱼群的游动路径。
+checkbox.toys 互动游戏 看网页上最普通的复选框能玩出多少花样。
+checkboxrace.com 互动游戏 依次勾选方框，看看能多快到达终点。
+dicetray.gg 实用工具 改变骰子的数量和面数，再掷一次。
+onesquareminesweeper.com 互动游戏 如果扫雷只剩一个格子，第一步该怎么走？
+kuku-kube.com 互动游戏 在一组近似色块中找出唯一不同的一块。
+playingcards.io 互动游戏 选一种牌桌布局，看看桌上有哪些可移动的棋子和牌。
+sandtris.com 互动游戏 方块落地后碎成沙粒，留意同色沙子的连通方式。
+hammyhome.com 互动游戏 给虚拟仓鼠布置一个新家。
+theuselessweb.com 互动游戏 点击按钮，继续随机探索一个意想不到的网页。
+pointerpointer.com 互动游戏 把指针停在一个角落，等一张照片指出它的位置。
+henryheffernan.com 个人主页 从复古的开机画面进入一份程序员作品集。
+anumberfromtheghost.com 音乐影像 选一部互动音乐影像，看看声音和场景如何配合。
+macos-web.app 互动游戏 在仿桌面环境里找找访达和菜单栏。
+blueedge.me 互动游戏 看看用 React 做出的桌面系统界面。
+citywalks.live 地图旅行 选一座没去过的城市，跟着镜头走一段街道。
+roamvista.city 地图旅行 换一座城市，给旅行画面配上当地的电台。
+randomstreetview.com 地图旅行 从一处随机街景出发，根据路牌猜猜身在何处。
+yuanshansi.top 地图旅行 在冬日山寺里走一趟线上参观路线。
+humanclock.com 设计创作 看看不同的人怎样用照片表示现在的时间。
+uniqcode.com 实用工具 在模拟打字机上敲一行字，试试回车和退格。
+testufo.com 硬件工程 并排比较不同帧率下飞碟经过屏幕的样子。
+10fastfingers.com 实用工具 选一种语言，试试一分钟内能准确打出多少词。
+howtowhistle.org 音乐影像 先读口哨练习说明，音准检测需要麦克风权限。
+touchpianist.com 音乐影像 按自己的节奏敲击，听听停顿改变了什么。
+alittlemore.app 生活随笔 挑一个平常不会问的问题，和身边的人聊一聊。
+thequestion.is 互动游戏 看看这一次网页向访客提出了什么问题。
+1cat.cat 设计创作 看看这张猫咪图鉴的构图和配色。
+r74n.com 互动游戏 把两种食材放到一起，试试能做出什么新菜。
+virtualbouquetmaker.com 设计创作 选几枝不同的花，拼成一束数字花束。
+tix.tax 互动游戏 在嵌套的井字棋盘上，想想下一步会把对手送到哪一格。
+sitinshade.com 实用工具 把出发时间换到下午，看看建议的背阴座位是否改变。
+openpuppies.com 互动游戏 按空格键，换一只小狗。
+gpsjam.org 地图旅行 观察不同日期的卫星导航干扰分布图。
+cat-bounce.com 互动游戏 拖起一只猫再放下，看它在窗口里弹跳。
+pixelthoughts.co 互动游戏 跟随画面的倒计时，把注意力放在逐渐缩小的星点上。
+
+defiabell.com 地图旅行 沿时间线看一座中国城市的历史地图。
+window-swap.com 地图旅行 借一扇陌生人的窗户，看看别处的天气。
+white-noise.online 音乐影像 选一个场景，把几种环境声调到喜欢的比例。
+highestbridges.com 硬件工程 从桥梁照片和高度数据中，找一座跨越峡谷的桥。
+moonstone.fun 硬件工程 看中国古建筑的木构件怎样连接起来。
+keyboardtest.dev 实用工具 按下左右两侧的 Shift 键，检查键盘图上的反馈。
+fixmypaste.com 实用工具 粘贴一段自己编的示例文字，清理多余的空格和换行。
+ivan666jjj.github.io 人文阅读 在线看看圆明园的数字复原。
+ibenkuo.com 设计创作 从一组水草缸的造景中，看看石块和植物如何搭配。
+v5pc.com 编程技术 选一道代码题，把自己的思路和题目要求对照一下。
+denopark.com 互动游戏 用一局小游戏复习几个英语单词。
+victorribeiro.com 个人主页 从 3D 美术到程序开发，翻翻这位作者做的小游戏。
+frequency2156.com 音乐影像 这家虚构电台把演播室设在了 2156 年。
+screen.toys 互动游戏 试试在三维场景里把木柴劈开。
+birthday-cake.online 互动游戏 在屏幕上摆一只生日蛋糕，许个愿再吹蜡烛。
+radiofreearlington.com 音乐影像 从一段原创广播开始，听一听这家虚构电台的故事。
+playhvm.com 互动游戏 在人类与机器两方中选一边，挑一场小游戏。
+guo.ge 地图旅行 从世界地图点进一个国家，对照它的国旗和国徽。
+richup.io 互动游戏 在多人桌游里挑一块地，设想下一次经过它的路线。
+snakeapplega.me 互动游戏 让小蛇绕开障碍，看看吃下苹果后还能怎样转弯。
+drawafish.com 设计创作 画一条自己的鱼，看看公共鱼缸里还有哪些形状。
+tetranoid.io 互动游戏 用挡板接住弹回来的球，和其他人一起打砖块。
+doge2048.com 互动游戏 合并相同的柴犬图块，看看下一张会是什么表情。
+kiomet.com 互动游戏 观察领地之间的连接，挑一条扩张路线。
+polkadotgame.com 互动游戏 控制圆点吃掉比自己小的点，绕开更大的点。
+guessthe.game 互动游戏 看一张截图，试试能否在六次机会内猜出游戏名。
+retryables.com 互动游戏 从一组短小的网页玩具里挑一个，看看能玩几轮。
+wrestlebros.io 互动游戏 在浏览器里打一场多人摔跤赛。
+ertdfgcvb.xyz 设计创作 翻看瑞士设计工作室用代码做出的视觉作品。
+muselabs.co 互动游戏 从草原上的小兔子出发，沿食物链慢慢长大。
+ocearch.org 科学教育 从鲨鱼研究项目了解研究者怎样记录海洋动物的活动。
+cps-check.com 实用工具 用十秒钟测量鼠标点击频率。
+tiii.me 实用工具 选几部看过的剧，算一算总共花了多少时间。
+waltheri.net 互动游戏 摆一个围棋局部形状，找找职业棋谱里相似的落子。
+epic.net 设计创作 挑一个 WebGL 小实验，移动鼠标观察角色反应。
+historyofmarket.com 人文阅读 把历史曲线拉长，看看不同时期的指数变动。
+j3.club 互动游戏 在网页里敲一会儿木鱼，听听节奏。
+whocriedagi.com 编程技术 沿时间线比对人们对通用人工智能的预测和原始出处。
+clickerheroes.com 互动游戏 从手动点击开始，观察角色升级后的数字变化。
+lightyear.fm 音乐影像 想象广播信号从地球出发，看看光年和年代如何对应。
+daziya.com 实用工具 选中文或英文，练一遍键盘指法。
+cantonesepinyin.com 科学教育 输入一句熟悉的中文，对照粤拼逐字听读音。
+haitang.app 人文阅读 选一个节气，找几首不同朝代写它的诗。
+spacexcode.com 设计创作 给一篇虚构的文章起个标题，试着排一张封面图。
+fede.day 编程技术 选一道前端或 Rust 后端练习，先写下自己的答案。
+zhconvert.org 实用工具 用一行示例文字比较简体、繁体和地区用词。
+sylveris.top 人文阅读 沿年轮归档翻翻往日的冷知识。
+screensaver.top 设计创作 把屏幕换成流动的云层或一面时钟。
+foldcube.cn 科学教育 从一道空间几何题开始，看看作者怎样记录解题思路。
+cssgridgenerator.net 设计创作 画一个网格布局，切换屏幕宽度看看对应的 CSS。
+mathigon.org 科学教育 打开 Polypad，用几块几何图形拼一幅图案。

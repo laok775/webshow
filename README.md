@@ -1,6 +1,6 @@
 # Webshow · 去逛逛独立网站
 
-**[直接逛首期 12 个网页 ↗](https://sherlock-miller.github.io/webshow/)**　·　[一起策展第二期](https://github.com/sherlock-miller/webshow/issues/5)　·　[认领开发任务](https://github.com/sherlock-miller/webshow/issues/4)　·　[English](docs/english.md)
+**[逛 13,471 个网站 ↗](https://sherlock-miller.github.io/webshow/library/)**　·　**[首期 12 个实测网页 ↗](https://sherlock-miller.github.io/webshow/)**　·　[一起策展第二期](https://github.com/sherlock-miller/webshow/issues/5)　·　[认领开发任务](https://github.com/sherlock-miller/webshow/issues/4)　·　[English](docs/english.md)
 
 如果月球只有一个像素，太阳系有多长？[向右滑一段路](https://sherlock-miller.github.io/webshow/#work-moon)。想用一行 CSS 帮青蛙过河？[去池塘边试试](https://sherlock-miller.github.io/webshow/#work-pond)。每张推荐卡只告诉你一件值得尝试的小事。点开，就到了作者自己的网址。
 
@@ -9,6 +9,8 @@
 **当人人都能做网页，谁会是第一个读者？** AI 让更多人有机会把一个想法做成网页。我们想让发布后的第二天、第二个月，仍有人偶然发现它，动手试一试，把作者的网址存下来。[读我们的产品故事 →](docs/why.md)
 
 Webshow 免费介绍公开作品，读者和编辑都可以推荐。首期 12 张卡片使用原创题图和独立介绍，点击后直达原站。收录不表示作者入驻。[查看逐条核验记录](docs/field-notes.md) · [纠错或申请撤下](https://github.com/sherlock-miller/webshow/issues/new?template=entry.yml)
+
+[网站库](https://sherlock-miller.github.io/webshow/library/)可按主题、语言和来源搜索，也能随机探索和收藏。首批收录 13,471 个站点，含 1,532 个中文站。网站库采用自动检查，和逐条实测的选刊分开。[收录来源与复查方法](docs/library.md)
 
 ## 和我们一起做
 

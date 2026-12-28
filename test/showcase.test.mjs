@@ -9,7 +9,7 @@ const base = 'https://sherlock-miller.github.io/webshow/'
 
 test('公开选刊仅含静态资源，分享图和页面使用相同站点', async () => {
   assert.deepEqual((await readdir(root)).sort(),
-    ['.nojekyll', 'app.js', 'cover.png', 'index.html', 'mark.svg', 'picks.js', 'prints.js', 'style.css'])
+    ['.nojekyll', 'app.js', 'cover.png', 'index.html', 'library', 'mark.svg', 'picks.js', 'prints.js', 'style.css'])
   const html = await readFile(new URL('index.html', root), 'utf8')
   assert.ok(html.includes(base + 'cover.png'))
   assert.doesNotMatch(html, /<iframe|<base\b|<script [^>]*src="https?:|<img [^>]*src="https?:|http:\/\//i)

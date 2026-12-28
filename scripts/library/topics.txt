@@ -1,0 +1,93 @@
+# 主题 / 标签 / 英文短语（独立单词）或中文片段。只用于提示可能的主题。
+互动游戏 谜题 puzzles|puzzle|riddles|riddle|brainteasers|解谜|谜题|益智|猜谜|推箱子|数独
+互动游戏 桌游 board games|board game|chess|tabletop|sudoku|围棋|桌游|棋谱|象棋
+互动游戏 游戏 videogames|videogame|game|games|gaming|gameplay|arcade|小游戏|游戏|电玩
+互动游戏 互动实验 interactive|playground|interactivity|sandbox|互动|交互式|可交互
+互动游戏 模拟器 simulator|simulation|emulator|模拟器|仿真
+设计创作 字体 typography|typefaces|typeface|fonts|font|字型|字体|字體|排版
+设计创作 配色 colours|colors|palette|palettes|gradients|color|colour|色彩|调色|配色|色卡
+设计创作 插画 illustrations|illustration|illustrator|cartoons|cartoon|drawings|drawing|插画|插畫|手绘|画画
+设计创作 绘画 painter|paintings|painting|sketches|sketchbook|pixel art|像素画|绘画|水彩|素描|油画
+设计创作 视觉艺术 digital art|generative art|artwork|artworks|creative coding|art|artist|艺术|藝術|生成艺术
+设计创作 界面设计 icons|icon|ui|ux|figma|wireframe|user experience|user interface|图标|界面设计|交互设计
+设计创作 设计 design|designer|designers|designs|graphic design|web design|设计|設計
+设计创作 三维 webgl|3d|blender|three.js|shaders|shader|三维|建模|渲染
+设计创作 动画 animation|animated|animations|motion graphics|动画|動畫
+地图旅行 地图 globe|maps|mapping|cartography|map|atlas|geospatial|openstreetmap|geography|地图|地圖|地理
+地图旅行 旅行 travels|travel|travelling|traveling|travelogue|tourism|walking tours|自驾游|游记|旅行|旅游|旅遊|行记
+地图旅行 城市 cities|urban|urbanism|architecture and urban|urban planning|城市|街道|建筑|建築
+地图旅行 铁路 trains|railway|railways|railroad|subway|transit|铁路|铁道|火车|高铁|地铁
+地图旅行 户外 hiking|cycling|bikepacking|biking|mountaineering|backpacking|bicycle|hikes|骑行|戶外|户外|徒步|登山
+地图旅行 天气 weather|wind map|rainfall|forecast|气象|天气
+科学教育 天文 astronomy|astrophysics|solar system|universe|spaceflight|orbit|satellites|天文|航天|星空|太阳系|宇宙
+科学教育 数学 math|mathematics|maths|geometry|mathematical|algebra|calculus|数学|數學|几何|微积分
+科学教育 物理 physics|quantum|physicist|mechanics|物理|力学|量子
+科学教育 化学 chemistry|chemical|periodic table|化学|元素周期表
+科学教育 生命科学 biology|botany|neuroscience|ecology|evolutionary|biologist|生物学|神经科学|生态学|植物学
+科学教育 自然 wildlife|birds|birding|botanical|natural history|animals|nature photography|insects|trees|野生动物|鸟类|观鸟|昆虫|植物|博物志
+科学教育 环境 climate|environmental|sustainability|energy|renewable|ocean|气候|可持续|环境保护|海洋
+科学教育 科普 science|scientific|experiments|scientist|explainer|explorables|科普|科学家|科学实验|可视化实验
+科学教育 教学 lessons|education|educational|teacher|teaching|educator|classroom|courses|course|教学|教育|课程|課程|教学设计
+科学教育 研究 academic|research|researcher|papers|professor|phd|researchers|科研|研究员|论文|学术|博士
+科学教育 语言学习 dictionary|linguistics|vocabulary|language learning|linguist|pronunciation|英语|语言学|单词|词典|德语|日语
+音乐影像 音乐 music|musician|songs|guitar|piano|synthesizer|musical|midi|albums|jazz|音乐|音樂|吉他|钢琴|作曲
+音乐影像 声音 audio|sounds|synth|sound design|soundscapes|soundscape|radio|音频|声音|电台|合成器|声效
+音乐影像 摄影 photography|photographer|photographs|photograph|photo|photos|photoblog|camera|photographic|cameras|摄影|照片|相机|攝影|胶片
+音乐影像 影视 cinema|films|movies|filmmaker|movie|film reviews|filmmaking|video editing|电影|影评|影视|摄影机|剪辑
+音乐影像 播客 podcast|podcasts|podcasting|播客|播客节目
+实用工具 换算 calculator|converter|convert|converting|calculation|calculator tool|转换器|换算|计算器
+实用工具 制作工具 generator|editor|builder|creator tool|create your own|生成器|编辑器|在线制作
+实用工具 搜索 search engine|searchable|look up|find and|directory of|explore thousands|检索|搜索引擎|查询工具
+实用工具 笔记 note-taking|note taking|note app|notes app|obsidian|notetaking|personal knowledge management|知识管理|笔记软件|笔记工具
+实用工具 效率 productivity|task manager|calendar|timer|time tracking|workflow|workflows|pomodoro|efficiency|时间管理|工作流|效率|日历|番茄钟
+实用工具 办公 spreadsheet|spreadsheets|pdf editor|excel|pdf files|markdown editor|表格|排版工具|办公
+实用工具 工具 tool|toolkit|tools|utilities|utility|online tools|web app|free app|实用工具|工具箱|在线工具|小工具
+实用工具 写作工具 typing test|typewriter|打字|输入法
+编程技术 Python python|django|pandas|flask|numpy|fastapi
+编程技术 JavaScript javascript|typescript|node.js|nodejs|deno|ecmascript
+编程技术 网站开发 frontend|front-end|web development|web developer|web dev|html|css|vue|react.js|svelte|前端|网页开发|网站开发
+编程技术 Rust rust|rustlang
+编程技术 Java java|spring boot|jvm|kotlin
+编程技术 开发语言 golang|haskell|swift|lisp|clojure|c++|ruby|php|scala|elixir|lua|perl|erlang|programming language|编程语言
+编程技术 移动开发 android|ios developer|ios development|flutter|swiftui|苹果开发|安卓开发|移动开发
+编程技术 数据库 sql|postgres|postgresql|sqlite|mysql|redis|databases|database|数据库
+编程技术 数据分析 data science|data analysis|analytics|statistics|statistical|data scientist|统计学|数据分析|数据科学
+编程技术 人工智能 machine learning|deep learning|llm|llms|neural network|artificial intelligence|ai models|language models|pytorch|人工智能|机器学习|大模型|深度学习|神经网络
+编程技术 数据可视化 visualization|visualisation|visualizations|visualisations|data viz|charts|dataviz|visualizing|可视化|图表
+编程技术 算法 algorithms|algorithm|data structures|compiler|compilers|computer science|算法|数据结构|编译器|计算机科学
+编程技术 系统运维 linux|unix|kubernetes|devops|docker|distributed systems|freebsd|sysadmin|homelab|运维|分布式|容器|云原生
+编程技术 开源 open source|open-source|free software|oss|foss|开源|開源
+编程技术 编程 programming|programmer|developer|coding|software engineer|software development|software engineering|software developer|code editor|编程|写代码|程序员|程序猿|软件开发|软件工程|开发者
+编程技术 互联网 small web|indieweb|independent web|webmaster|web standards|indie web|old web|internet|websites|website design|个人网站|互联网|独立网站|独立博客|建站
+编程技术 科技 technology|tech blog|computers|tech|computing|software|科技|技术|技術|计算机|软体|软件
+硬件工程 电子制作 electronics|electronic design|circuit|circuits|pcb|microcontrollers|embedded|arduino|raspberry pi|esp32|嵌入式|单片机|电子电路|树莓派|硬件
+硬件工程 机器人 robotics|robots|robot|robotic|机器人|機器人
+硬件工程 动手制作 fabrication|woodworking|3d printing|diy|making things|hardware|maker projects|机械|手工制作|创客|焊接|木工
+硬件工程 复古计算 retrocomputing|retro computing|commodore|amiga|dos games|vintage computing|复古电脑|老电脑
+硬件工程 工程 electrical engineering|mechanical engineering|aerospace|automotive|engineering projects|mechanical keyboards|aviation|工程设计|航空|电子工程|自动化
+人文阅读 书与阅读 books|reading list|book reviews|bookshelf|literature|librarian|literary|readings|bookmarks|读书|书评|阅读笔记|讀書|阅读清单|文学|书单
+人文阅读 历史 history|historical|historian|archives of|archaeology|历史|考古|歷史
+人文阅读 诗歌 poetry|poems|poet|haiku|诗歌|诗词|詩集
+人文阅读 故事 short stories|fiction|novels|storytelling|stories|故事|小说
+人文阅读 人文 philosophy|culture|cultural|humanities|sociology|philosophical|ethics|哲学|人文|文化|社会学
+人文阅读 写作 writing|writer|writings|essays|journalism|journalist|essayist|author of|editorial|写作|创作|文章集|散文|杂文
+人文阅读 漫画 webcomic|comics|comic strip|manga|漫画
+生活随笔 美食 recipes|recipe|cooking|baking|kitchen|food blog|菜谱|美食|烘焙|烹饪
+生活随笔 园艺 gardening|gardener|vegetable garden|plants|园艺|花园|种花|园林
+生活随笔 运动 running|marathon|fitness|workouts|sports|football|basketball|跑步|运动|马拉松|足球|篮球
+生活随笔 工作与产品 entrepreneurship|startups|startup|entrepreneur|business|product manager|management|career|founder|创业|产品经理|职场|职业生涯|独立开发
+生活随笔 个人随笔 journal|diary|thoughts|musings|personal blog|ramblings|reflections|daily life|weblog|日记|随笔|生活|随想|杂记|心情|碎碎念|随记
+独立博客 博客 blog|blogging|posts|archives|personal website|articles|notes|blogger|digital garden|博客|部落格|札记|归档|網誌|记录|笔记
+个人主页 作品集 portfolio|my projects|my work|projects|selected work|作品集|个人作品
+个人主页 个人主页 homepage|home page|个人主页|个人空间|个人介绍|关于我
+
+设计创作 样机 mockup|mockups|mock-up|mock-ups|样机
+设计创作 印刷 paper sizes|paper size|printable|typography|印刷|纸张
+设计创作 素材 stock images|stock photos|stock photography|clipart|illustrations|textures|free images|素材|图库
+编程技术 移动开发 android|ios developer|ios development|ios apps|iphone|flutter|swiftui|苹果开发|安卓开发|移动开发
+硬件工程 数码 digital cameras|apple watch|macbook|smartphones|keyboards|数码|手机评测|电脑硬件
+
+实用工具 格式处理 数据转换|导出|批量处理|批量生成|文本处理|文本工具|文件格式|压缩工具|图片压缩
+实用工具 在线测试 键盘测试|检测工具|屏幕测试|检测屏幕|麦克风测试|声音测试
+实用工具 制作工具 在线生成|免费生成|一键生成|图片编辑|自动生成|在线编辑|一键制作|在线制作
+互动游戏 小游戏 益智游戏|闯关|俄罗斯方块|棋盘|五子棋|消除游戏|贪吃蛇|网页版游戏
