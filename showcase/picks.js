@@ -106,6 +106,14 @@ const picks = [
     language: '中文', device: '免登录阅读', checked: '2026-12-29',
   },
   {
+    id: 'resources', category: '工具', title: '先看样片目录，再决定练什么',
+    name: '资料星球 · 全部资料', author: '资料星球',
+    url: 'https://resources.packscena.com/resources/',
+    intro: '想练手机调色，手边却没有素材？先在公开目录里看看样片格式和大小。点收藏，下次用同一个浏览器就能找回这份清单。',
+    task: '搜索「Apple Log」并回车，打开调色练习，找一条小于 1 GB 的 MOV 记录。无需领取或下载。',
+    language: '中文', device: '免登录查目录', checked: '2026-12-29',
+  },
+  {
     id: 'growth', category: '阅读', title: '自然常数 e 从哪来？',
     name: 'An Intuitive Guide to Exponential Functions & e', author: 'BetterExplained',
     url: 'https://betterexplained.com/articles/an-intuitive-guide-to-exponential-functions-e/',

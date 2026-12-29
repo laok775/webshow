@@ -10,6 +10,16 @@ function printFor(id, prefix) {
   const flash = (x,y,k) => group('translate('+x+' '+y+') scale('+k+')','<path fill="#fff5d8" d="M0 -23Q1 -2 16 0Q1 2 0 23Q-1 2 -16 0Q-1 -2 0 -23"/>')
   const ring = (x,y,r,c,w=1)=>dot(x,y,r,'none','stroke="'+c+'" stroke-width="'+w+'"')
   const art = {
+    resources() {
+      const strip = rect(-60,105,840,230,ink) +
+        repeat(23,i=>rect(i*36-40,114,18,12,cream,3)+rect(i*36-40,313,18,12,cream,3)) +
+        repeat(3,i=>group('translate('+(i*245+2)+' 135)',
+          rect(0,0,226,168,[pink,blue,lime][i],6)+
+          dot(58+i*54,52,29,[gold,cream,pink][i])+
+          '<path d="M0 135L64 87L130 128L180 66L226 103V168H0Z" fill="'+[blue,pink,blue][i]+'"/>'+
+          rect(0,145,226,23,ink)))
+      return rect(0,0,720,440,gold)+group('rotate(-12 360 220)',strip)
+    },
     'moou-light'() {
       const bottle = (shade, light, label) =>
         rect(-29,97,58,48,shade,9) + rect(-34,85,68,38,'#464663',7) +

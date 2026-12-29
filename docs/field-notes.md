@@ -19,6 +19,12 @@
 | [CSS Diner](https://cssdiner.com/) · flukeout | 第一关输入 `plate` 回车，任务从选盘子变成选便当盒。 |
 | [CSS Grid 网格布局教程](https://www.ruanyifeng.com/blog/2019/03/grid-layout-tutorial.html) · 阮一峰 | 第 2.2 至 2.4 节文字可读，行列与单元格插图可加载。 |
 
+## 资料星球 · 2026 年 12 月 29 日
+
+根据[运营者在 #1 的自荐](https://github.com/sherlock-miller/webshow/issues/1#issuecomment-8038777423)，从[全部资料](https://resources.packscena.com/resources/)搜索「Apple Log」并回车。桌面 Chrome 返回一项调色练习，详情页列有 MOV 文件名和大小，包括一条 673.5 MB 的记录。用 Chrome 模拟 390 × 844 视口，点收藏、刷新并进入「我的收藏」后仍能找到该条目。全程未登录。
+
+仅推荐目录搜索和本机收藏。领取需跳转网盘，未测试下载、内容质量、使用许可或真机体验，未收录网盘直链。
+
 ## 产品团队自荐 · 2026 年 12 月 29 日
 
 [魔偶 AI 创作博客 · 商品白底图换景教程](https://blog.spkx.cn/blog/tutorials/ecommerce-white-bg-scene-change-studio-prompt-templates)，署名为魔偶AI编辑部。[heima199 在 #1 自述由产品团队投稿](https://github.com/sherlock-miller/webshow/issues/1#issuecomment-8172989252)。
