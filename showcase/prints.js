@@ -88,5 +88,13 @@ function printFor(id, prefix) {
       return rect(0,0,720,440,'#ece6c6')+group('rotate(-12 360 220)',repeat(20,i=>rect(37+i%5*139,-44+Math.floor(i/5)*138,130,129,[blue,pink,ink,gold,'#559dc1',ink][i%6],4)))
     },
   }
-  return '<svg viewBox="0 0 720 440" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">'+art[id]()+'</svg>'
+  const reading = () => {
+    const seed = [...id].reduce((n, c) => n + c.charCodeAt(0), 0)
+    const colors = [cream, pink, gold, lime, '#a5c7ff', '#cab4ff']
+    return rect(0,0,720,440,ink) + stars + group('rotate(' + (seed%25-12) + ' 360 220)',
+      repeat(8, i => rect(145+i*9,56+i*7,350,262,colors[(seed+i)%6],9)) +
+      dot(283,178,42,ink) + repeat(4,i=>rect(246,250+i*21, i===3?164:265,8,ink,4)) +
+      rect(466,105,38,93,blue,2))
+  }
+  return '<svg viewBox="0 0 720 440" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">'+(art[id] || reading)()+'</svg>'
 }

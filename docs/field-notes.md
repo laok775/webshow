@@ -27,6 +27,23 @@
 
 只收录这篇公开教程。未用手机真机测试，未上传图片或试用创作工作台，未核实出图效果、收费和效率宣传。
 
+## 增补阅读 · 2026 年 12 月 28 日
+
+以下条目通过公开网页文本核对指定阅读段落，未测试交互、外部链接和下载。独立作者与开放教育项目均有收录。
+
+- [An Intuitive Guide to Exponential Functions & e](https://betterexplained.com/articles/an-intuitive-guide-to-exponential-functions-e/) · BetterExplained。读开头，比较作者提出的问题和教科书的定义。
+- [DOM 树](https://zh.javascript.info/dom-nodes) · 现代 JavaScript 教程。找出开篇提到的两种对象，想想文字属于谁。
+- [The Essence of Calculus](https://www.3blue1brown.com/lessons/essence-of-calculus/) · 3Blue1Brown。读课程简介，找出贯穿这一课的几何问题。
+- [Course Overview + The Shell](https://missing.csail.mit.edu/2020/course-shell/) · MIT Missing Semester。读第一段，想一个每天重复的电脑操作。
+- [Teach Yourself Programming in Ten Years](https://www.norvig.com/21-days.html) · Peter Norvig。找到 deliberate 或 deliberative practice，看看怎样选择练习难度。
+- [数据操作](https://zh.d2l.ai/chapter_preliminaries/ndarray.html) · 动手学深度学习。在正文里找 zeros 和 ones，比较两者的输出。
+- [Learn Python in Y Minutes](https://learnxinyminutes.com/python/) · Learn X in Y Minutes。看看开头的代码，找出单行注释的起始符号。
+- [Cool URIs don’t change](https://www.w3.org/Provider/Style/URI) · W3C · Tim Berners-Lee。读前几段，找出网站维护者可以控制的部分。
+- [Maker’s Schedule, Manager’s Schedule](https://paulgraham.com/makersschedule.html) · Paul Graham。对照两种日程，看看哪一种更依赖连续的半天。
+- [The /now page movement](https://sive.rs/nowff) · Derek Sivers。从开篇找出这个短网址，给自己的近况页拟一句话。
+- [Things that used to be hard and are now easy](https://jvns.ca/blog/2022/02/20/things-that-used-to-be-hard-and-are-now-easy/) · Julia Evans。读开头的谈话，找出作者想听的一类技术演讲。
+- [About Project Gutenberg](https://www.gutenberg.org/about/) · Project Gutenberg。找到 Michael Hart 的名字和文中提到的年份。
+
 ## 收录与退出
 
 公开选刊与单机版资料库分开管理。这里不提供站内账号和自动认领，不会把这些条目直接写进任何人的单机版。我们不收取推荐费。本页未接入站外统计脚本，托管方及读者主动访问的第三方网站各有自己的数据处理规则。

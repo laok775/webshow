@@ -9,7 +9,7 @@ const base = 'https://sherlock-miller.github.io/webshow/'
 
 test('公开选刊仅含静态资源，分享图和页面使用相同站点', async () => {
   assert.deepEqual((await readdir(root)).sort(),
-    ['.nojekyll', 'app.js', 'cover.png', 'index.html', 'library', 'mark.svg', 'picks.js', 'prints.js', 'style.css'])
+    ['.nojekyll', 'app.js', 'comments.js', 'community.css', 'community.html', 'community.js', 'cover.png', 'index.html', 'library', 'mark.svg', 'picks.js', 'prints.js', 'style.css'])
   const html = await readFile(new URL('index.html', root), 'utf8')
   assert.ok(html.includes(base + 'cover.png'))
   assert.doesNotMatch(html, /<iframe|<base\b|<script [^>]*src="https?:|<img [^>]*src="https?:|http:\/\//i)
@@ -107,4 +107,27 @@ test('各宽度可切换作品，触摸滑动有效，过期后停止分发', as
   assert.equal(await p.locator('#cards button').count(),0)
   assert.equal(await p.locator('#visit').getAttribute('href'),null)
   assert.ok(await p.locator('#feature').isHidden())
+})
+
+test('GitHub 评论入口随作品切换，使用独立网址，不主动请求第三方', async t => {
+  const p = await setup(t)
+  for (const path of [index, new URL('library/index.html',root).href]) {
+    await p.goto(path)
+    const seen = new Set()
+    for (let step=0;step<2;step++) {
+      const site = await p.locator('#visit,#open').getAttribute('href')
+      await p.locator('.gh-comments').click()
+      const links = p.locator('.gh-thread a')
+      const create = new URL(await links.nth(1).getAttribute('href'))
+      const search = new URL(await links.first().getAttribute('href'))
+      assert.equal(create.origin,'https://github.com')
+      assert.equal(create.pathname,'/sherlock-miller/webshow/discussions/new')
+      assert.equal(create.searchParams.get('title'),'Webshow · '+new URL(site).href)
+      assert(search.searchParams.get('discussions_q').includes(new URL(site).href))
+      seen.add(create.href)
+      await p.locator('.gh-thread button').click()
+      await p.locator(path===index?'#next':'#random').click()
+    }
+    assert.equal(seen.size,2)
+  }
 })
