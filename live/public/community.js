@@ -18,6 +18,7 @@ import {
   actionPath,
 } from './ui.js'
 import { login } from './account.js'
+import { personButton, followButton } from './circle.js'
 
 export function askClaim(site, refresh) {
   if (!state.user) return login()
@@ -85,19 +86,19 @@ export function more(site, refresh) {
   modal(site.name, list)
 }
 
-export async function discuss(site, refresh) {
+export async function discuss(site, refresh, panel = null) {
   const list = group()
   const editor = group()
   let replying
   function compose(target = null) {
     replying = target
     if (!state.user) {
-      editor.replaceChildren(button('登录后留言', () => login(), 'primary'))
+      editor.replaceChildren(button('登录后评论', () => login(), 'primary'))
       return
     }
     const node = form(
       [
-        field(target ? '回复 ' + target.name : '留言', 'text', {
+        field(target ? '回复 ' + target.name : '写评论', 'text', {
           type: 'textarea',
           max: 500,
           placeholder: '说说你的体验，或给作者一条建议…',
@@ -109,7 +110,7 @@ export async function discuss(site, refresh) {
         compose()
         list.replaceChildren()
         await page()
-        editor.prepend(hint('留言已提交，审核通过后公开。'))
+        editor.prepend(hint('评论已提交，审核通过后公开。'))
       }
     )
     if (target) node.append(button('取消回复', () => compose(), 'link'))
@@ -117,9 +118,13 @@ export async function discuss(site, refresh) {
   }
   async function page(before) {
     const data = await request(actionPath(site, 'comments') + (before ? '?before=' + before : ''))
-    if (!before && !data.comments.length) list.append(hint('还没有留言。来分享第一条使用体验。'))
+    if (!before && !data.comments.length) list.append(hint('还没有评论。来分享第一条使用体验。'))
     for (const message of data.comments) {
-      const line = row(el('strong', '', message.name), el('time', 'muted', time(message.at)))
+      const person = { id: message.userId, name: message.name, github: message.github }
+      const line = row(person.id ? personButton(person) : el('strong', '', person.name),
+        person.id && person.id === site.creator?.id ? el('span', 'tag', '作者') : null,
+        el('time', 'muted', time(message.at)),
+        person.id && !message.mine ? followButton(person) : null)
       if (message.status === 'pending') line.append(el('span', 'tag', '仅自己可见 · 待审核'))
       const actions = row()
       if (state.user && message.status === 'active')
@@ -144,7 +149,7 @@ export async function discuss(site, refresh) {
               }
               await request('/api/comments/delete', { id: message.id })
               await refresh()
-              await discuss(site, refresh)
+              if (!panel) await discuss(site, refresh)
             },
             'link'
           )
@@ -162,7 +167,7 @@ export async function discuss(site, refresh) {
       )
     }
     if (data.more) {
-      const next = button('更早的留言', async () => {
+      const next = button('更早的评论', async () => {
         await page(data.comments.at(-1).id)
         next.remove()
       })
@@ -171,5 +176,10 @@ export async function discuss(site, refresh) {
   }
   compose()
   await page()
-  modal('作品讨论', text(site.name), editor, list)
+  const share = button('分享评论区', () => {
+    const url = location.origin + (panel ? '/' + location.hash : '/?work=' + encodeURIComponent(site.id) + '#discussion')
+    share.replaceWith(copyBox(url))
+  }, 'link')
+  if (panel) panel.append(share, editor, list)
+  else modal('评论区', row(text(site.name), share), editor, list)
 }

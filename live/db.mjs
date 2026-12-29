@@ -82,6 +82,8 @@ export function openDB(dir = dataRoot(), { init = false, readOnly = false } = {}
         seed(db)
       })
     verifyDB(db)
+    // Additive tables keep v1 snapshots and executable rollback compatible.
+    if (!readOnly) atomic(db, () => db.exec(socialSchema))
     return db
   } catch (error) {
     db.close()
@@ -110,6 +112,29 @@ function seed(db) {
   }
   logEvent(db, null, '初始化', 'webshow')
 }
+
+const socialSchema = `
+CREATE TABLE IF NOT EXISTS follows (
+  follower INTEGER NOT NULL REFERENCES users, target INTEGER NOT NULL REFERENCES users,
+  at INTEGER NOT NULL, notice INTEGER UNIQUE REFERENCES notices ON DELETE SET NULL,
+  PRIMARY KEY(follower,target), CHECK(follower<>target)
+) STRICT;
+CREATE INDEX IF NOT EXISTS follows_target ON follows(target,follower);
+CREATE TABLE IF NOT EXISTS github_profiles (
+  user INTEGER PRIMARY KEY REFERENCES users, github_id INTEGER UNIQUE NOT NULL,
+  login TEXT NOT NULL COLLATE NOCASE UNIQUE
+) STRICT;
+CREATE TRIGGER IF NOT EXISTS clear_follow_notice AFTER DELETE ON follows BEGIN
+  DELETE FROM notices WHERE id=OLD.notice;
+END;
+CREATE TRIGGER IF NOT EXISTS hide_follow_notice AFTER UPDATE OF state ON users WHEN NEW.state='disabled' BEGIN
+  DELETE FROM notices WHERE id IN (SELECT notice FROM follows WHERE follower=NEW.id);
+END;
+CREATE TRIGGER IF NOT EXISTS clear_social AFTER UPDATE OF state ON users WHEN NEW.state='deleted' BEGIN
+  DELETE FROM follows WHERE follower=NEW.id OR target=NEW.id;
+  DELETE FROM github_profiles WHERE user=NEW.id;
+END;
+`
 
 const schema = `
 PRAGMA application_id=1465075799;

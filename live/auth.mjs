@@ -150,7 +150,7 @@ export function sessionSecret(secure, req) {
     ?.slice(key.length)
 }
 
-function signIn(db, row, recovery) {
+export function signIn(db, row, recovery) {
   const secret = token()
   const now = Date.now()
   db.prepare('INSERT INTO sessions(hash,user,expires,created,seen) VALUES(?,?,?,?,?)').run(

@@ -1,5 +1,17 @@
 # Webshow 开发进展
 
+## 2026-12-28 · GitHub 身份和公网评论
+
+[公网版本 0b7b440](https://github.com/sherlock-miller/webshow/commit/0b7b440fddf2a9bd64c0b4c8848043e3ff65404f) 已发布。选刊和网站库按原站完整网址严格匹配 giscus 讨论。首次打开无留言的页面不会创建空帖。GitHub Pages 域名可以从评论区查看托管账号，托管账号不等同于已核验的作者。
+
+[朋友页](https://sherlock-miller.github.io/webshow/community.html) 使用 giscus 授权和[广场讨论 #7](https://github.com/sherlock-miller/webshow/discussions/7) 的当前用户信息。按 GitHub 数字 ID 匹配双向关注，最多各读取 500 人。真实公网检查覆盖未登录的嵌入框、授权跳转和按 GitHub 用户名查找网站。使用模拟身份和关系验证了登录后的列表、回关后刷新及错误来源消息拦截。尚未用真人账号完成授权回跳、发言或互关。公网版和私网账号服务的数据独立。
+
+## 2026-12-28 · 朋友和逐站评论（本地验证）
+
+账号版加入「朋友」和关注动态。可以通过用户名、已绑定的 GitHub 账号、作品和评论认识作者或读者，互相关注即成为朋友。发现页的评论入口移到作品标题上方。账号服务同时提供网站库和选刊的副本，按网址关联评论，保留先审后发、回复、举报与删除。目录中的站点仍需经过作品审核才会进入发现页。见[使用手册](live-guide.md#和同学一起逛)。
+
+本机使用桌面 Chrome 和窄屏仿真，默认并发跑全量时两项旧浏览器测试超时。用 `node --test --test-concurrency=2 test/*.test.mjs` 复跑 61 项通过。最后调整评论刷新、授权入口和停用账号通知后，账号版 24 项复测通过。打包版本 `27cbd25bca0feacf` 在本机独立库验证了登录、示例评论及回关入口。GitHub 授权和关注使用模拟接口，未进行真人授权或移动真机验证。本次未更新树莓派、公开静态站或远端仓库。
+
 ## 2026-12-28 · 首期公开选刊
 
 [打开静态体验页](https://sherlock-miller.github.io/webshow/) · [查看 12 条核验记录](field-notes.md) · [一起策展下一期](https://github.com/sherlock-miller/webshow/issues/5) · [演示版前端任务](https://github.com/sherlock-miller/webshow/issues/4)

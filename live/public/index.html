@@ -17,6 +17,8 @@
     <a href="/" class="brand" aria-label="Webshow 首页"><img src="/mark.svg" alt="" width="31" height="31">webshow<span>.</span></a>
     <nav aria-label="浏览">
       <a href="#discover" aria-current="page">发现</a>
+      <a href="#circle">朋友</a>
+      <a href="/showcase/library/index.html">网站库</a>
       <a href="#saved">收藏</a>
       <a href="#studio">投稿</a>
       <a href="#review" id="review-link" hidden>审核台</a>
@@ -54,9 +56,10 @@
       </article>
       <aside aria-labelledby="name">
         <div class="row tags"><span id="category" class="tag"></span><span id="source" class="muted"></span>
+          <button id="discuss" class="bare"></button>
           <button class="bare" id="more" aria-label="更多操作"></button></div>
         <h2 id="name" tabindex="-1"></h2>
-        <p id="author" class="muted"></p>
+        <div id="author" class="muted row"></div>
         <p id="description"></p>
         <div class="try"><span>试一试</span><p id="task"></p></div>
         <div class="row opens">
@@ -65,7 +68,6 @@
         </div>
         <div class="row interact">
           <button id="like" class="bare" aria-pressed="false"></button>
-          <button id="discuss" class="bare"></button>
           <div class="row steps">
             <button id="prev" class="outline" aria-label="上一个作品"></button>
             <span id="position" aria-live="polite"></span>

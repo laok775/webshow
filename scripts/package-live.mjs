@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { join, dirname } from 'node:path'
+import { directoryFiles } from '../live/directory.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const sha = (data) => createHash('sha256').update(data).digest('hex')
@@ -12,14 +13,18 @@ const names = [
   'catalog.mjs',
   'sites.mjs',
   'public/choices.js',
-  ...['admin', 'api', 'auth', 'checks', 'community', 'db', 'probe', 'relay', 'server', 'works'].map(
+  ...directoryFiles.map((n) => 'showcase/' + n),
+  ...['admin', 'api', 'auth', 'checks', 'community', 'db', 'directory', 'github', 'probe', 'relay', 'server', 'works'].map(
     (n) => 'live/' + n + '.mjs'
   ),
   ...[
     'account.js',
     'app.js',
     'atlas.svg',
+    'circle.js',
     'community.js',
+    'directory.css',
+    'directory.js',
     'discovery.js',
     'index.html',
     'main.css',

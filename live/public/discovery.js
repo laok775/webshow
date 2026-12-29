@@ -17,6 +17,7 @@ import {
 import { submissionChoices } from './choices.js'
 import { discuss, more } from './community.js'
 import { login } from './account.js'
+import { personButton, followButton } from './circle.js'
 
 function storage(kind, key, value) {
   try {
@@ -73,7 +74,7 @@ const supports = (site) => site.device !== (small.matches ? '仅桌面' : '仅�
 const current = () => state.sites.find((site) => site.id === selection)
 const inDiscovery = () => !$('discover-page').hidden
 
-function artwork(site) {
+export function artwork(site) {
   const type = site.external ? 'external mode-' + categories.indexOf(site.type) : site.id
   const art = el('span', 'art ' + type, el('i'), el('i'), el('i'), el('i'))
   art.setAttribute('aria-hidden', 'true')
@@ -117,6 +118,8 @@ function filtered() {
         site.name,
         site.type,
         site.author,
+        site.creator?.name,
+        site.creator?.github,
         site.url,
         site.description,
         site.task,
@@ -294,8 +297,13 @@ function paint() {
   $('address').title = site.url
   $('name').textContent = site.name
   $('category').textContent = site.type
-  $('source').textContent = site.external ? (site.verified ? '作者已认领' : '人工收录') : '本站作品'
-  $('author').textContent = site.author
+  $('source').textContent = site.external ? (site.verified ? '作者已认领' : site.creator ? '作者自荐' : '人工收录') : '本站作品'
+  const person = site.creator
+  $('author').replaceChildren(site.author)
+  if (person) {
+    if (person.name === site.author) $('author').replaceChildren()
+    $('author').append(personButton(person), followButton(person))
+  }
   $('description').textContent = site.description
   $('task').textContent = site.task + ' ' + site.expected
   $('open').href = $('expand').href = site.url
@@ -305,7 +313,7 @@ function paint() {
   $('save').replaceChildren(icon('save'), marked ? '已收藏' : '收藏')
   $('like').ariaPressed = String(state.likes.includes(site.id))
   $('like').replaceChildren(icon('like'), site.likes ? '赞 ' + site.likes : '点赞')
-  $('discuss').replaceChildren(icon('comment'), site.replies ? '讨论 ' + site.replies : '讨论')
+  $('discuss').replaceChildren(icon('comment'), '评论 ' + site.replies)
   $('position').textContent = index + 1 + ' / ' + list.length
   $('prev').disabled = $('next').disabled = list.length < 2
   frame(site)

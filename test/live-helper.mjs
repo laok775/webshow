@@ -39,7 +39,7 @@ export async function fixture(t, options = {}) {
   db.prepare("UPDATE works SET reviewed=? WHERE kind!='lab'").run(Date.now() - 86400000)
   const config = { ...configFromEnv({ WEBSHOW_LIVE_PORT: '0' }, true), enabled: true, ...options.config }
   const probe = options.probe ?? (async () => ({ ok: true, reason: '测试通过', digest: 'initial' }))
-  const app = await start({ dir, config, probe, auto: false })
+  const app = await start({ dir, config, probe, githubFetch: options.githubFetch, auto: false })
   t.after(async () => {
     await app.stop()
     db.close()

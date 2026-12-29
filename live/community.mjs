@@ -1,6 +1,7 @@
 import { DAY, fail, logEvent, notify } from './db.mjs'
 import { input, reviewer, admin, issueInvite, setAccess } from './auth.mjs'
 import { publicWork, reviewQueue } from './works.mjs'
+import { directoryWork } from './directory.mjs'
 
 export function positiveId(value) {
   if (!Number.isSafeInteger(value) || value < 1) fail(400, '无效编号。')
@@ -17,8 +18,55 @@ export function preferences(db, user) {
   return result
 }
 
+export function circle(db, user) {
+  if (!user) return null
+  const people = db.prepare(`
+    WITH connections AS (
+      SELECT target AS id,at,1 AS following,0 AS follower FROM follows WHERE follower=?
+      UNION ALL
+      SELECT follower,at,0,1 FROM follows WHERE target=?
+    )
+    SELECT u.id,u.name,g.login AS github,max(c.following) AS following,max(c.follower) AS follower
+    FROM connections c JOIN users u ON u.id=c.id AND u.state='active'
+    LEFT JOIN github_profiles g ON g.user=u.id GROUP BY u.id ORDER BY max(c.at) DESC,u.id
+  `).all(user.id, user.id)
+  const github = db.prepare('SELECT login FROM github_profiles WHERE user=?').get(user.id)?.login ?? null
+  return { people, github }
+}
+
+export function findPerson(db, body) {
+  const query = input(body.query, '用户名或 @GitHub 账号', 40).normalize('NFKC')
+  const github = query.startsWith('@')
+  const person = db.prepare(`
+    SELECT u.id,u.name,g.login AS github FROM users u LEFT JOIN github_profiles g ON g.user=u.id
+    WHERE u.state='active' AND ${github ? 'g.login' : 'u.name'}=?
+  `).get(github ? query.slice(1) : query)
+  return { person: person ?? null }
+}
+
+export function follow(db, user, body) {
+  const id = positiveId(body.id)
+  if (id === user.id || typeof body.on !== 'boolean') fail(400, '请选择其他用户和有效的关注操作。')
+  if (!db.prepare("SELECT id FROM users WHERE id=? AND name=? AND state='active'").get(id, input(body.name, '用户名', 40)))
+    fail(404, '该账号暂不可用。')
+  if (!body.on) {
+    db.prepare('DELETE FROM follows WHERE follower=? AND target=?').run(user.id, id)
+  } else {
+    const now = Date.now()
+    const added = db.prepare('INSERT OR IGNORE INTO follows(follower,target,at) VALUES(?,?,?)').run(user.id, id, now)
+    if (added.changes) {
+      const notice = db.prepare('INSERT INTO notices(at,user,message) VALUES(?,?,?)').run(now, id, '关注了你')
+      db.prepare('UPDATE follows SET notice=? WHERE follower=? AND target=?').run(notice.lastInsertRowid, user.id, id)
+    }
+  }
+  return { circle: circle(db, user) }
+}
+
 export function interaction(db, user, id, action, body) {
-  const work = publicWork(db, id)
+  const directory = id.startsWith('dir-')
+  if (directory && action !== 'comment' && !(action === 'report' && body.comment))
+    fail(400, '目录站点仅支持评论和评论举报。')
+  const work = directory ? directoryWork(db, id, action === 'comment') : publicWork(db, id)
   if (action === 'open') {
     db.prepare(
       `INSERT INTO visits(work,day,opens) VALUES(?,?,1)
@@ -79,11 +127,14 @@ export function interaction(db, user, id, action, body) {
 }
 
 export function discussion(db, user, work, before) {
-  publicWork(db, work)
+  if (work.startsWith('dir-')) directoryWork(db, work)
+  else publicWork(db, work)
   const rows = db
     .prepare(
-      `SELECT c.id,c.at,c.body,c.parent,c.status,u.name,c.user=?
+      `SELECT c.id,c.at,c.body,c.parent,c.status,u.name,CASE WHEN u.state='active' THEN u.id END AS userId,
+    g.login AS github,c.user=?
     AS mine,CASE WHEN p.status='active' THEN pu.name END AS replyTo FROM comments c JOIN users u ON u.id=c.user
+    LEFT JOIN github_profiles g ON g.user=u.id AND u.state='active'
     LEFT JOIN comments p ON c.parent=p.id LEFT JOIN users pu ON pu.id=p.user
     WHERE c.work=? AND c.id<? AND (c.status='active' OR (c.user=? AND c.status='pending'))
     ORDER BY c.id DESC LIMIT 31`
@@ -118,7 +169,8 @@ export function moderation(db, user) {
     .prepare(
       `SELECT r.id,r.at,r.note,r.work,r.comment,c.body,c.status,
     (r.user=? OR coalesce(c.user,w.owner,0)=?) AS self,
-    json_extract(w.data,'$.name') AS title,w.url FROM reports r JOIN works w ON w.id=r.work
+    json_extract(w.data,'$.name') AS title,coalesce(json_extract(w.data,'$.directoryUrl'),w.url) AS url
+    FROM reports r JOIN works w ON w.id=r.work
     LEFT JOIN comments c ON r.comment=c.id WHERE r.resolution IS NULL ORDER BY r.id LIMIT 100`
     )
     .all(user.id, user.id)
@@ -183,7 +235,7 @@ export function moderateComment(db, user, body) {
   if (comment.user === user.id) fail(403, '请由其他审核员处理本人评论。')
   const note = approve ? '' : input(body.note, '处理理由', 240)
   const work = approve
-    ? publicWork(db, comment.work)
+    ? comment.work.startsWith('dir-') ? directoryWork(db, comment.work) : publicWork(db, comment.work)
     : db.prepare('SELECT * FROM works WHERE id=?').get(comment.work)
   const title = '《' + JSON.parse(work.data).name + '》'
   db.prepare('UPDATE comments SET status=?,reason=? WHERE id=?').run(

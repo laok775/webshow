@@ -18,8 +18,10 @@ import {
   guard,
   time,
 } from './ui.js'
+import { personButton, followButton } from './circle.js'
 
 const ruleText = () => [
+  text('登录用户可以通过完整用户名找到你。作者投稿获准公开后会显示站内账号。站内关注会通知对方，关注和粉丝列表仅本人可见。自愿绑定的 GitHub 账号会公开展示，授权后仍需确认才会绑定或在 GitHub 上关注。'),
   text(
     '欢迎浏览和收藏独立网页。请分享公开、来源清楚的具体作品，确保署名准确，拥有相应的分享和展示许可。禁止冒名、骚扰、违法内容、恶意跳转、垃圾信息和侵犯他人权益。'
   ),
@@ -135,27 +137,31 @@ export function login(mode = 'login') {
       : !change
         ? button('返回登录', () => login(), 'link')
         : null
-  modal(title, node, actions)
+  const github = mode === 'login' && state.githubEnabled ? button('使用 GitHub 登录', async () => {
+    const { url } = await request('/api/github/login/start', {})
+    location.assign(url)
+  }, 'primary') : null
+  modal(title, github, node, actions)
 }
 
 function account() {
   if (!state.user) return login()
   const actions = group(
     hint(roleName[state.user.role] + ' · ' + state.user.name),
-    button('修改密码', () => login('password')),
+    state.user.name.startsWith('@') ? hint('通过 GitHub 登录。注销请联系运营者。') : button('修改密码', () => login('password')),
     button('退出登录', async () => {
       await request('/api/auth/logout', {})
       reload()
     })
   )
-  if (state.user.role === 'member')
+  if (state.user.role === 'member' && !state.user.name.startsWith('@'))
     actions.append(
       button(
         '注销账号',
         () => {
           modal(
             '永久注销账号',
-            text('将撤回你的投稿，删除账号、收藏、点赞和留言。操作不可撤销。'),
+            text('将撤回你的投稿，删除账号、收藏、点赞、评论、站内关注和 GitHub 关联。操作不可撤销。'),
             form(
               [
                 field('输入当前密码', 'password', {
@@ -202,12 +208,19 @@ export function bindAccount(showWork) {
     const { items } = await request('/api/notices')
     const list = group()
     for (const item of items) {
-      const entry = el('article', 'notice', hint(time(item.at)), text(item.message))
+      const person = { id: item.actorId, name: item.actor, github: item.github }
+      const entry = el('article', 'notice', hint(time(item.at)), person.id
+        ? row(personButton(person), '关注了你', followButton(person)) : text(item.message))
       if (state.sites.some((site) => site.id === item.work))
         entry.append(button('查看作品', () => showWork(item.work), 'link'))
+      else if (item.work?.startsWith('dir-'))
+        entry.append(button('查看评论', () => {
+          close()
+          location.hash = 'comments/' + item.work
+        }, 'link'))
       list.append(entry)
     }
-    modal('站内通知', items.length ? list : hint('暂无通知。投稿、评论和认领的处理结果会显示在这里。'))
+    modal('站内通知', items.length ? list : hint('暂无通知。新关注、投稿、评论和认领的处理结果会显示在这里。'))
     if (items.length && state.unread) {
       await request('/api/notices/read', { through: items[0].id })
       state.unread = 0

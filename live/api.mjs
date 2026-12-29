@@ -1,8 +1,13 @@
 import { atomic, fail } from './db.mjs'
-import { authenticate, identity, requireUser, reviewer, sessionCookie, sessionSecret } from './auth.mjs'
+import { authenticate, identity, requireUser, reviewer, sessionCookie, sessionSecret, digest, token } from './auth.mjs'
 import { editWork, feed, releaseHook, reviewWork, studio, submit } from './works.mjs'
 import { settleClaim } from './checks.mjs'
+import { githubActions } from './github.mjs'
+import { directoryEntry } from './directory.mjs'
 import {
+  circle,
+  findPerson,
+  follow,
   discussion,
   interaction,
   manage,
@@ -52,8 +57,9 @@ export function limiter(time = Date.now) {
   }
 }
 
-export function createAPI(db, checks, config) {
+export function createAPI(db, checks, config, githubFetch) {
   const limit = limiter()
+  const github = githubActions(db, config, githubFetch)
   return async function api(req, res, url, client) {
     const { pathname: path, origin, searchParams } = url
     const secure = url.protocol === 'https:'
@@ -62,10 +68,13 @@ export function createAPI(db, checks, config) {
     limit('api:' + client, 480)
     if (!write) {
       if (path === '/api/feed') return { sites: feed(db, origin) }
+      if (path === '/api/directory') return directoryEntry(db, searchParams.get('site'))
       const user = identity(db, session)
       if (path === '/api/session')
         return {
           user,
+          circle: circle(db, user),
+          githubEnabled: Boolean(config.github && origin === config.origin),
           ...preferences(db, user),
           contact: config.contact,
           checks: checks.enabled,
@@ -86,8 +95,11 @@ export function createAPI(db, checks, config) {
         return {
           items: db
             .prepare(
-              `SELECT id,at,message,work,seen FROM notices
-        WHERE user=? ORDER BY id DESC LIMIT 100`
+              `SELECT n.id,n.at,n.message,n.work,n.seen,u.name AS actor,u.id AS actorId,g.login AS github
+        FROM notices n LEFT JOIN follows f ON f.notice=n.id
+        LEFT JOIN users u ON f.follower=u.id AND u.state='active'
+        LEFT JOIN github_profiles g ON g.user=u.id
+        WHERE n.user=? ORDER BY n.id DESC LIMIT 100`
             )
             .all(user.id),
         }
@@ -125,6 +137,21 @@ export function createAPI(db, checks, config) {
       res.setHeader('Set-Cookie', sessionCookie(secure, result.secret))
       return result.data
     }
+    const guestOAuth = path.match(/^\/api\/github\/login\/(start|exchange|confirm|cancel)$/)
+    if (guestOAuth) {
+      if (user || origin !== config.origin || !config.github) fail(409, '请检查 GitHub 登录配置和当前会话。')
+      limit('github-login:' + client, 30, 600000)
+      const start = guestOAuth[1] === 'start'
+      const nonce = start ? token() : session
+      if (!nonce || nonce.length !== 43) fail(409, '请重新发起 GitHub 登录。')
+      const result = await github({ csrf: digest('visitor-' + nonce), guest: true }, guestOAuth[1], body, () => true)
+      if (start) res.setHeader('Set-Cookie', sessionCookie(secure, nonce))
+      if (guestOAuth[1] === 'confirm') {
+        res.setHeader('Set-Cookie', sessionCookie(secure, result.secret))
+        return result.data
+      }
+      return result
+    }
     const route = path.match(/^\/api\/works\/([\w-]+)\/([a-z]+)$/)
     const [, id, action] = route || []
     if (action === 'open') {
@@ -133,6 +160,20 @@ export function createAPI(db, checks, config) {
     }
     requireUser(user)
     limit('user:' + user.id, 75)
+    const oauth = path.match(/^\/api\/github\/(start|exchange|confirm|cancel|unlink)$/)
+    if (oauth) {
+      if (oauth[1] !== 'unlink' && origin !== config.origin) fail(403, '请在服务主入口完成 GitHub 授权。')
+      limit('github:' + user.id, 24, 600000)
+      return github(user, oauth[1], body, () => identity(db, session)?.id === user.id)
+    }
+    if (path === '/api/people') {
+      limit('people:' + user.id, 20)
+      return findPerson(db, body)
+    }
+    if (path === '/api/follow') {
+      limit('follow:' + user.id, 30)
+      return atomic(db, () => follow(db, user, body))
+    }
     if (action === 'check') {
       reviewer(user)
       limit('check:' + user.id, 15)

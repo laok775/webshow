@@ -8,6 +8,7 @@ import { digest } from './auth.mjs'
 import { createChecks } from './checks.mjs'
 import { openDB, fail, checkClock } from './db.mjs'
 import { relayServer } from './relay.mjs'
+import { directoryFiles } from './directory.mjs'
 
 const here = (path) => new URL(path, import.meta.url)
 const csp =
@@ -39,7 +40,11 @@ export function configFromEnv(env = process.env, local = false) {
   if (!['on', 'off', 'relay', undefined].includes(env.WEBSHOW_EXTERNAL))
     throw new Error('WEBSHOW_EXTERNAL 只能为 on、off 或 relay。')
   if (local && env.NODE_ENV === 'production') throw new Error('生产环境不能使用 --local。')
+  const clientId = env.WEBSHOW_GITHUB_CLIENT_ID?.trim()
+  const secret = env.WEBSHOW_GITHUB_CLIENT_SECRET?.trim()
+  if (Boolean(clientId) !== Boolean(secret)) throw new Error('GitHub 授权配置不完整。')
   return {
+    github: clientId ? { clientId, secret } : null,
     port,
     origin: local ? null : url.origin,
     contact: contact || '本机测试，请联系部署者',
@@ -60,6 +65,15 @@ function staticFiles() {
     add(name === 'index.html' ? '/' : '/' + name, name.split('.').pop(), readFileSync(here('public/' + name)))
   }
   if (!files.has('/')) throw new Error('正式服务前端文件不完整。')
+  files.set('/github/callback', files.get('/'))
+  for (const file of directoryFiles) {
+    const type = file.split('.').pop()
+    let body = readFileSync(here('../showcase/' + file), 'utf8')
+    if (type === 'html') body = body.replace(/<a class="friends-link"[^>]*>朋友<\/a>/, '').replace(/<script defer src="(?:\.\.\/)?comments\.js"><\/script>/, '').replace('</head>',
+      '<link rel="stylesheet" href="/directory.css"><script defer src="/directory.js"></script></head>')
+      .replace('公开静态版。', '账号版选刊。')
+    add('/showcase/' + file, type, body)
+  }
   add('/choices.js', 'js', readFileSync(here('../public/choices.js')))
   for (const site of catalog) add('/lab/' + site.id, 'html', renderSite(site, { broken: false }), true)
   return files
@@ -70,7 +84,7 @@ function json(res, status, value) {
   res.end(JSON.stringify(value))
 }
 
-export async function start({ config = configFromEnv(), dir, probe, auto = true } = {}) {
+export async function start({ config = configFromEnv(), dir, probe, githubFetch, auto = true } = {}) {
   const assets = staticFiles()
   const db = openDB(dir)
   const relay = config.relay
@@ -84,7 +98,7 @@ export async function start({ config = configFromEnv(), dir, probe, auto = true 
     probe: relay?.probe ?? probe,
     connected: relay?.connected,
   })
-  const api = createAPI(db, checks, config)
+  const api = createAPI(db, checks, config, githubFetch)
   let origin,
     closing = false
   const server = createServer(

@@ -4,6 +4,7 @@ import { DAY, fail, logEvent, notify } from './db.mjs'
 import { digest, input, reviewer, token } from './auth.mjs'
 import { externalURL } from './probe.mjs'
 import { REVIEW_LIFE } from './checks.mjs'
+import { mergeDirectory } from './directory.mjs'
 
 function choice(value, choices) {
   if (!choices.includes(value)) fail(400, '请选择有效的投稿选项。')
@@ -76,11 +77,14 @@ export function publicWork(db, id) {
 export function feed(db, origin) {
   return db
     .prepare(
-      `SELECT id,url,data,kind,rev,reviewed,verified_until,
+      `SELECT w.id,url,data,kind,rev,reviewed,verified_until,
+    u.id AS creatorId,u.name AS creatorName,g.login AS github,
     (SELECT count(*) FROM reactions WHERE work=w.id AND kind='like') AS likes,
     (SELECT count(*) FROM comments WHERE work=w.id AND status='active') AS replies
-    FROM works w WHERE status='active' AND (kind='lab' OR reviewed>?)
-    ORDER BY (kind='lab'),reviewed DESC,rowid`
+    FROM works w LEFT JOIN users u ON w.kind='author' AND w.owner=u.id AND u.state='active'
+    LEFT JOIN github_profiles g ON g.user=u.id
+    WHERE status='active' AND (kind='lab' OR reviewed>?)
+    ORDER BY (kind='lab'),reviewed DESC,w.rowid`
     )
     .all(Date.now() - REVIEW_LIFE)
     .map((row) => ({
@@ -91,6 +95,7 @@ export function feed(db, origin) {
       version: row.rev,
       reviewed: row.reviewed,
       verified: row.verified_until > Date.now(),
+      creator: row.creatorId ? { id: row.creatorId, name: row.creatorName, github: row.github } : null,
       likes: row.likes,
       replies: row.replies,
     }))
@@ -147,7 +152,7 @@ export function reviewQueue(db, user) {
   return db
     .prepare(
       `SELECT w.*,u.name AS by_name FROM works w LEFT JOIN users u ON u.id=w.owner
-    WHERE w.kind!='lab' AND w.status IN ('pending','active','paused') ORDER BY w.updated`
+    WHERE w.kind!='lab' AND w.id NOT GLOB 'dir-*' AND w.status IN ('pending','active','paused') ORDER BY w.updated`
     )
     .all()
     .map((row) => ({
@@ -169,7 +174,7 @@ function checkView(work, body) {
 
 export function reviewWork(db, id, user, body) {
   reviewer(user)
-  const work = db.prepare("SELECT * FROM works WHERE id=? AND kind!='lab'").get(id)
+  const work = db.prepare("SELECT * FROM works WHERE id=? AND kind!='lab' AND id NOT GLOB 'dir-*'").get(id)
   if (!work || !['pending', 'active', 'paused'].includes(work.status)) fail(409, '当前状态无法审核。')
   if (work.owner === user.id) fail(403, '请让另一名审核员处理自己的作品。')
   checkView(work, body)
@@ -207,6 +212,7 @@ export function reviewWork(db, id, user, body) {
   }
   if (work.status === 'paused' && work.failures) fail(409, '请等待外站复检通过后再恢复。')
   const note = input(body.note, '审核依据', 240)
+  mergeDirectory(db, work)
   const assertion = body.assertion ? input(body.assertion, '页面核对文字', 100) : ''
   db.prepare('DELETE FROM claims WHERE work=? AND proved IS NOT NULL').run(id)
   db.prepare(
