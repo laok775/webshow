@@ -1,5 +1,15 @@
 # Webshow 开发进展
 
+## 2026-12-29 · 连续逛、社区选刊与新作通知
+
+[连续逛](https://sherlock-miller.github.io/webshow/library/#flow=1) 支持触屏上下滑、滚轮和方向键。可先筛选再浏览，回看刚才的卡片，刷新后从当前站继续。按照本机喜欢、收藏和近期打开的主题做加权抽样，保留其他主题的探索机会。可以撤销「不感兴趣」、关闭个性化、清空记录。下一张只预备本地题图。[推荐与保存说明](library.md#连续逛)
+
+[编辑选刊](https://sherlock-miller.github.io/webshow/) 共 26 张，新增阅读题图，包含魔偶 AI 光影教程和资料星球目录两份社区自荐。[逐条核验范围](field-notes.md)。账号版首次审核通过作者自荐时，向有效关注者发送站内新作提醒。代荐与复审不发送。
+
+在独立源码目录使用 Node.js 24 和系统 Chrome 运行 `node --test --test-concurrency=2 test/*.test.mjs`，70 项通过，0 跳过。包含触屏仿真、推荐开关对照、评论返回、旧库存量关系和新作通知。账号版归档 `501d11284b6f09bd` 在本机独立库验证了清单、五个内置作品交互、连续浏览和评论入口。未升级树莓派。真人 GitHub 授权回跳、公开发言、双账号互关、手机真机和推荐效果仍待试用验证。
+
+[功能源码](https://github.com/sherlock-miller/webshow/commit/2c516246150bfdc38e53059d141b7dbc33198499) · [对应静态站](https://github.com/sherlock-miller/webshow/commit/0f5ef94b147f11ed4418f9d9f6bddd8b4a0168a6)
+
 ## 2026-12-28 · GitHub 身份和公网评论
 
 [公网版本 0b7b440](https://github.com/sherlock-miller/webshow/commit/0b7b440fddf2a9bd64c0b4c8848043e3ff65404f) 已发布。选刊和网站库按原站完整网址严格匹配 giscus 讨论。首次打开无留言的页面不会创建空帖。GitHub Pages 域名可以从评论区查看托管账号，托管账号不等同于已核验的作者。
