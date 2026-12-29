@@ -19,6 +19,14 @@
 | [CSS Diner](https://cssdiner.com/) · flukeout | 第一关输入 `plate` 回车，任务从选盘子变成选便当盒。 |
 | [CSS Grid 网格布局教程](https://www.ruanyifeng.com/blog/2019/03/grid-layout-tutorial.html) · 阮一峰 | 第 2.2 至 2.4 节文字可读，行列与单元格插图可加载。 |
 
+## 产品团队自荐 · 2026 年 12 月 29 日
+
+[魔偶 AI 创作博客 · 商品白底图换景教程](https://blog.spkx.cn/blog/tutorials/ecommerce-white-bg-scene-change-studio-prompt-templates)，署名为魔偶AI编辑部。[heima199 在 #1 自述由产品团队投稿](https://github.com/sherlock-miller/webshow/issues/1#issuecomment-8172989252)。
+
+在桌面 Chrome 独立会话中，从博客的「实战教程」打开原文，读到第二节的背景与构图示例。第三节模板 A 的主光从左上方照来，模板 B 改用右侧硬光。第四节还解释了商品看起来悬空的原因。用 Chrome 模拟 390 × 844 手机视口直达同一篇文章，两次均可免登录阅读。首次直连博客超时，使用本机代理后访问成功。
+
+只收录这篇公开教程。未用手机真机测试，未上传图片或试用创作工作台，未核实出图效果、收费和效率宣传。
+
 ## 收录与退出
 
 公开选刊与单机版资料库分开管理。这里不提供站内账号和自动认领，不会把这些条目直接写进任何人的单机版。我们不收取推荐费。本页未接入站外统计脚本，托管方及读者主动访问的第三方网站各有自己的数据处理规则。
