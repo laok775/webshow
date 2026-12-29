@@ -219,6 +219,14 @@ export function reviewWork(db, id, user, body) {
     `UPDATE works SET status='active',reason='',reviewed=?,updated=?,next_check=?,changed=0,
       failures=0,assertion=?,digest=NULL,checked=NULL,result=NULL WHERE id=?`
   ).run(now, now, now, assertion, id)
+  // Only the first public approval of an author's own submission is a new work.
+  // Resolve the title from the live feed when reading, so withdrawals leave no copy.
+  if (work.kind === 'author' && work.owner && work.reviewed == null) {
+    db.prepare(`INSERT INTO notices(at,user,message,work)
+      SELECT ?, f.follower, '你关注的作者发布了新作品。', ?
+      FROM follows f JOIN users u ON u.id=f.follower AND u.state='active'
+      WHERE f.target=?`).run(now, id, work.owner)
+  }
   return record(db, id, user.id, work.reviewed ? '复审通过' : '审核通过', note)
 }
 

@@ -59,6 +59,36 @@ test('找同学、单向关注、回关、取关与注销，账号不可用时�
   assert.equal(db.prepare('SELECT count(*) n FROM follows').get().n, 0)
 })
 
+test('新作仅在自荐首次过审时通知当前有效关注者，复审、代荐和取关后不再提醒', async t => {
+  const {account, db} = await fixture(t)
+  const author = await account('新作者')
+  const reader = await account('关注者')
+  const other = await account('停用读者')
+  const staff = await account('值班编辑','admin')
+  const follow = {id:author.user.id,name:author.user.name,on:true}
+  await reader('follow',follow)
+  await other('follow',follow)
+  setAccess(db,other.user.name,'disable')
+  const publish = async id => {
+    const work = (await author('studio')).items.find(item=>item.id===id)
+    await staff('works/'+id+'/review',{...work,...approve})
+  }
+  const {id} = await author('studio',example)
+  assert.equal((await reader('session')).unread,0)
+  await publish(id)
+  assert.equal((await reader('session')).unread,1)
+  const [notice] = (await reader('notices')).items
+  assert.equal(notice.work,id)
+  assert.match(notice.message,/新作品/)
+  assert(!notice.message.includes(example.name))
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM notices WHERE user=?').get(other.user.id).n,0)
+  await publish(id)
+  await publish((await author('studio',{...example,role:'reader',url:example.url+'other'})).id)
+  await reader('follow',{...follow,on:false})
+  await publish((await author('studio',{...example,url:example.url+'later'})).id)
+  assert.equal((await reader('notices')).items.length,1)
+})
+
 test('自荐展示站内作者、代荐不冒认，公开评论与回复按站点隔离', async (t) => {
   const { account, client } = await fixture(t)
   const author = await account('作者甲')

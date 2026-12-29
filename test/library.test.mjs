@@ -11,7 +11,7 @@ const prefix='const webshowSites = '
 const entries=JSON.parse(data.slice(prefix.length))
 
 test('网站库只包含静态公开资源，所有记录均有来源、日期、主题和唯一的原站地址',async()=>{
-  assert.deepEqual((await readdir(root)).sort(),['credits.txt','index.html','library.css','library.js','sites.js'])
+  assert.deepEqual((await readdir(root)).sort(),['credits.txt','index.html','library.css','library.js','sites.js','stream.css','stream.js'])
   assert.ok(data.startsWith(prefix))
   assert.doesNotMatch(data,/[<>]/)
   const page=await readFile(index.startsWith('file:') ? new URL(index) : index,'utf8')
@@ -59,6 +59,158 @@ async function setup(t) {
   await page.goto(index)
   return page
 }
+
+async function swipe(p, dy, dx=0) {
+  const {x,y,width,height}=await p.locator('#art').boundingBox()
+  const client=await p.context().newCDPSession(p)
+  const point=t=>({x:x+width/2+dx*t, y:y+height/2+dy*t})
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(0)]})
+  for (const t of [.25,.5,.75,1]) await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(t)]})
+  await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  await client.detach()
+}
+
+test('连续逛 · 触屏手势、键盘、分享、评论、回退与刷新保留当前网址及筛选',async t=>{
+  const p=await setup(t)
+  const current=()=>p.getAttribute('#open','href')
+  await p.setViewportSize({width:390,height:844})
+  await p.selectOption('#lang','英文')
+  await p.locator('#topics').getByText('互动游戏',{exact:true}).click()
+  await p.click('#enterFlow')
+  assert.ok(await p.isHidden('#browse'))
+  const first=await current()
+  await swipe(p,5,85)
+  assert.equal(await current(),first)
+  await swipe(p,-90)
+  await p.waitForFunction(a=>document.querySelector('#open').href!==a,first)
+  const second=await current()
+  await swipe(p,90)
+  await p.waitForFunction(a=>document.querySelector('#open').href===a,first)
+  await p.keyboard.press('ArrowDown')
+  assert.equal(await current(),second)
+  await p.click('#share')
+  assert.equal(await p.inputValue('#link'),site+'#site='+new URL(second).hostname.replace(/^www\./,''))
+  await p.keyboard.press('Escape')
+  await p.click('.gh-comments')
+  assert.equal(await p.locator('.gh-thread small').innerText(),second)
+  await p.keyboard.press('ArrowDown')
+  await p.keyboard.press('Escape')
+  assert.equal(await current(),second)
+  assert.ok(await p.isVisible('#flowBar'))
+  await p.click('#bookmark')
+  await p.click('#like')
+  await p.reload()
+  assert.equal(await current(),second)
+  assert.equal(await p.getAttribute('#like','aria-pressed'),'true')
+  assert.equal(await p.getAttribute('#bookmark','aria-pressed'),'true')
+  await p.click('#nextSite')
+  assert.equal(await p.locator('#meta').innerText(),'互动游戏 · 英文')
+  const last=await current()
+  await p.keyboard.press('Escape')
+  assert.equal(await current(),last)
+  assert.equal(await p.inputValue('#lang'),'英文')
+  assert.ok(await p.isVisible('#browse'))
+  await p.click('#enterFlow')
+  await p.goBack()
+  await p.locator('#browse').waitFor()
+  assert.equal(await current(),last)
+})
+
+test('连续逛 · 在筛选范围内一轮不重复，支持屏蔽、撤销、清空和单条收藏',async t=>{
+  const p=await setup(t)
+  await p.selectOption('#source','W')
+  await p.locator('#topics').getByText('互动游戏',{exact:true}).click()
+  await p.click('#enterFlow')
+  const current=()=>p.getAttribute('#open','href')
+  const first=await current()
+  await p.click('#like')
+  await p.click('#bookmark')
+  await p.click('#less')
+  const second=await current()
+  assert.notEqual(second,first)
+  await p.click('#undoLess')
+  assert.equal(await current(),first)
+  assert.equal(await p.getAttribute('#like','aria-pressed'),'true')
+  await p.click('#less')
+  assert.equal(await current(),second)
+  const rounds=await p.evaluate(()=>{
+    const count=items.length-1, urls=[]
+    for(let i=0;i<count*3;i++) {urls.push(el('open').href);el('nextSite').click()}
+    return {count,urls}
+  })
+  assert(!rounds.urls.includes(first))
+  assert.equal(new Set(rounds.urls.slice(0,rounds.count)).size,rounds.count)
+  assert.ok(rounds.urls.every((site,i)=>!i||site!==rounds.urls[i-1]))
+  await p.reload()
+  await p.click('#tune')
+  await p.uncheck('#personalize')
+  assert.match(await p.locator('#stats').innerText(),/1 个不感兴趣/)
+  await p.click('#resetPrefs')
+  await p.click('#exitFlow')
+  await p.click('#favorites')
+  await p.click('#enterFlow')
+  assert.equal(await current(),first)
+  assert.ok(await p.isDisabled('#less'))
+  assert.ok(await p.isDisabled('#nextSite'))
+  await p.click('#bookmark')
+  assert.ok(await p.isVisible('#none'))
+  assert.ok(await p.isHidden('#flowBar'))
+  assert.equal(await current(),null)
+})
+
+test('连续逛 · 相同随机序列下喜欢、收藏和打开的主题优先，关闭偏好后恢复探索',async t=>{
+  const p=await setup(t)
+  const picks=await p.evaluate(()=>{
+    const key='webshow-stream-v1'
+    const target=items.find(s=>s.topic==='地图旅行' && s.note)
+    const start=items.find(s=>s.topic==='生活随笔')
+    const choose=(kind,personal=true)=>{
+      localStorage.setItem(key,JSON.stringify({personal,liked:kind==='like'?[target.host]:[]}))
+      sessionStorage.setItem(key,JSON.stringify({opened:kind==='open'?[target.host]:[]}))
+      saved=new Set(kind==='save'?[target.host]:[])
+      // Keep the shuffled buckets and topic draw identical in each trial.
+      Math.random=()=>0.5
+      const deck=createStream()
+      deck.enter(start)
+      el('nextSite').click()
+      const topic=featured.topic
+      deck.leave()
+      return topic
+    }
+    return [choose('none'),choose('like'),choose('save'),choose('open'),choose('like',false)]
+  })
+  assert.deepEqual(picks,['互动游戏','地图旅行','地图旅行','地图旅行','互动游戏'])
+})
+
+test('连续逛 · 直接进入、禁用存储、宽窄屏切换和到期撤下',async t=>{
+  const p=await setup(t)
+  await p.addInitScript(()=>{
+    for (const key of ['localStorage','sessionStorage']) Object.defineProperty(window,key,{get(){throw new Error(key)}})
+  })
+  await p.goto(index+'#flow=1&site=optical.toys')
+  await p.reload()
+  assert.ok(await p.isVisible('#flowBar'))
+  await p.click('#like')
+  await p.click('#nextSite')
+  await p.click('#backSite')
+  assert.equal(await p.getAttribute('#like','aria-pressed'),'true')
+  for (const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1280,800]]) {
+    await p.setViewportSize({width,height})
+    const overflow=await p.evaluate(()=>{
+      const long=[...items].sort((a,b)=>b.title.length-a.title.length).slice(0,10)
+      return long.some(s=>{
+        show(s)
+        return el('spot').scrollWidth>el('spot').clientWidth+1 ||
+          document.documentElement.scrollWidth>innerWidth || el('flowNav').getBoundingClientRect().bottom>innerHeight+1
+      })
+    })
+    assert.equal(overflow,false,'width '+width)
+  }
+  await p.evaluate(()=>{Date.now=()=>Date.parse('2100-01-01'); window.dispatchEvent(new Event('pageshow'))})
+  assert.ok(await p.isHidden('#flowBar'))
+  assert.ok(await p.isVisible('#none'))
+  assert.equal(await p.getAttribute('#open','href'),null)
+})
 
 test('网站库支持多词、主题、来源、语言组合和无重复随机，分享只含站点标识',async t=>{
   const p=await setup(t)

@@ -1,10 +1,10 @@
 # Webshow · 刷到一个网站，亲手试一试
 
-**[逛 13,471 个网站 ↗](https://sherlock-miller.github.io/webshow/library/)**　·　**[首期 12 个实测网页 ↗](https://sherlock-miller.github.io/webshow/)**　·　[一起策展第二期](https://github.com/sherlock-miller/webshow/issues/5)　·　[认领开发任务](https://github.com/sherlock-miller/webshow/issues/4)　·　[English](docs/english.md)
+**[连续逛网站 ↑](https://sherlock-miller.github.io/webshow/library/#flow=1)**　·　[搜索 13,471 个网站](https://sherlock-miller.github.io/webshow/library/)　·　[26 张选刊卡片](https://sherlock-miller.github.io/webshow/)　·　[朋友](https://sherlock-miller.github.io/webshow/community.html)　·　[English](docs/english.md)
 
 **让个人网站找到愿意动手的访客，让逛网站像刷短视频一样顺手。** 如果月球只有一个像素，太阳系有多长？[向右滑一段路](https://sherlock-miller.github.io/webshow/#work-moon)。想用一行 CSS 帮青蛙过河？[去池塘边试试](https://sherlock-miller.github.io/webshow/#work-pond)。
 
-**现在就能逛。** 在网站库点「随机换一个」，或跟着选刊的提示去原站动手试。你做了一个网站？[贴出网址，告诉大家第一步怎么玩](https://github.com/sherlock-miller/webshow/issues/1)。无需制作宣传片，也无需改造网站。
+**现在就能逛。** 在「连续逛」里上滑换站、下滑回看，电脑上用滚轮或上下方向键。喜欢就收藏，想少看这类内容就点「不感兴趣」。按主题、语言或关键词筛选后也能连续逛。想把自己的网站放进来？[贴出网址，告诉大家第一步怎么玩](https://github.com/sherlock-miller/webshow/issues/1)。
 
 **我们想走得更远。** 想象一下，刷到一段 3D 街景，你伸手一拖，就能绕过街角，看看小巷里有什么。我们想让作者自愿提供一个可直接操作的迷你网页，让人试过之后再去原站探索。这个想法还在讨论，欢迎带着你的作品或草图[参与提案 #6](https://github.com/sherlock-miller/webshow/issues/6)。
 
@@ -12,7 +12,7 @@
 
 **当人人都能做网页，谁会是第一个读者？** AI 让更多人有机会把一个想法做成网页。我们想让发布后的第二天、第二个月，仍有人偶然发现它，动手试一试，把作者的网址存下来。[读我们的产品故事 →](docs/why.md)
 
-Webshow 免费介绍公开作品，读者和编辑都可以推荐。首期 12 张卡片使用原创题图和独立介绍，点击后直达原站。收录不表示作者入驻。[查看逐条核验记录](docs/field-notes.md) · [纠错或申请撤下](https://github.com/sherlock-miller/webshow/issues/new?template=entry.yml)
+Webshow 免费介绍公开作品，读者和编辑都可以推荐。首期 12 张卡片之外，本次补充 12 篇阅读和两份社区自荐。试试[对照两种打光方法](https://sherlock-miller.github.io/webshow/#work-moou-light)，或[查一份手机调色样片目录](https://sherlock-miller.github.io/webshow/#work-resources)。收录不表示作者入驻。[查看逐条核验记录](docs/field-notes.md) · [纠错或申请撤下](https://github.com/sherlock-miller/webshow/issues/new?template=entry.yml)
 
 [网站库](https://sherlock-miller.github.io/webshow/library/)可按主题、语言和来源搜索，也能随机探索和收藏。首批收录 13,471 个站点，含 1,532 个中文站。网站库采用自动检查，和逐条实测的选刊分开。[收录来源与复查方法](docs/library.md)
 
@@ -27,13 +27,13 @@ Webshow 免费介绍公开作品，读者和编辑都可以推荐。首期 12 �
 | 选出你的网站里最值得亲手试的一步，聊聊怎么做成迷你体验 | [#6 刷到就能玩 · 开放提案](https://github.com/sherlock-miller/webshow/issues/6) |
 | 和课程、创作者社区做一次小范围试用，或支持长期维护 | [发起合作讨论](https://github.com/sherlock-miller/webshow/issues/new?template=cooperate.yml) |
 
-公开选刊无需注册。带账号、讨论、作者认领和外链巡检的 Linux 单机版仍为私网版本。[开发进展](docs/progress.md) · [贡献指南](CONTRIBUTING.md) · [部署](docs/deployment.md) · [验收结果](docs/validation.md)
+公开选刊无需注册。点「评论」可用 GitHub 账号公开发言，在[朋友页](https://sherlock-miller.github.io/webshow/community.html)找同学和个人网站。GitHub 的关注操作在 GitHub 完成。带独立账号、审核、作者认领和外链巡检的 Linux 单机版仍为私网版本。[开发进展](docs/progress.md) · [贡献指南](CONTRIBUTING.md) · [部署](docs/deployment.md) · [验收结果](docs/validation.md)
 
 ## 选择运行方式
 
 | 入口 | 用途 | 数据与权限 |
 | --- | --- | --- |
-| [公开网站库](https://sherlock-miller.github.io/webshow/library/)和[编辑选刊](https://sherlock-miller.github.io/webshow/) | 免登录搜索、筛选、随机探索、分享和打开原站 | 两处收藏分别保存在当前浏览器。公开版独立运行，不连接单机版数据库 |
+| [公开网站库](https://sherlock-miller.github.io/webshow/library/)和[编辑选刊](https://sherlock-miller.github.io/webshow/) | 免登录搜索、筛选、连续浏览、分享和打开原站 | 收藏和推荐偏好留在浏览器，公开评论使用 GitHub Discussions。公开版独立运行，不连接单机版数据库 |
 | [Linux 单机版](docs/deployment.md) | 真实使用，部署包支持 ARM64 和 x86-64 | 独立数据库、邀请码、会员、审核员和管理员。默认私网入口，未自动开放公网 |
 | `npm start` | 本机演示原站破坏、恢复和巡检，默认 4173 / 4174 | 访问者共享演示权限，严禁反向代理到公网 |
 | [Webshow.html](Webshow.html) | 双击即可分享演示 | 不连接单机版账号或数据库 |

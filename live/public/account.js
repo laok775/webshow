@@ -206,13 +206,17 @@ export function bindAccount(showWork) {
     )
   $('notices').onclick = guard($('notices'), async () => {
     const { items } = await request('/api/notices')
+    // A work can be approved or withdrawn between the last poll and opening this menu.
+    if (items.some(item=>item.work)) state.sites = (await request('/api/feed')).sites
+    const available = new Map(state.sites.map(site=>[site.id,site]))
     const list = group()
     for (const item of items) {
       const person = { id: item.actorId, name: item.actor, github: item.github }
       const entry = el('article', 'notice', hint(time(item.at)), person.id
         ? row(personButton(person), '关注了你', followButton(person)) : text(item.message))
-      if (state.sites.some((site) => site.id === item.work))
-        entry.append(button('查看作品', () => showWork(item.work), 'link'))
+      const site = available.get(item.work)
+      if (site)
+        entry.append(row(hint(site.name), button('查看作品', () => showWork(item.work), 'link')))
       else if (item.work?.startsWith('dir-'))
         entry.append(button('查看评论', () => {
           close()
@@ -220,7 +224,7 @@ export function bindAccount(showWork) {
         }, 'link'))
       list.append(entry)
     }
-    modal('站内通知', items.length ? list : hint('暂无通知。新关注、投稿、评论和认领的处理结果会显示在这里。'))
+    modal('站内通知', items.length ? list : hint('暂无通知。这里会显示关注作者的新作品、关注消息和审核结果。'))
     if (items.length && state.unread) {
       await request('/api/notices/read', { through: items[0].id })
       state.unread = 0
